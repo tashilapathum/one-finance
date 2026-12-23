@@ -26,6 +26,7 @@ class RootViewModel(
     private val settingsRepository: SettingsRepository,
     private val importer: LegacyImporter,
     pro: ProRepository,
+    private val reminders: com.tantalum.onefinance.notifications.ReminderScheduler,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings?> = settingsRepository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -54,6 +55,8 @@ class RootViewModel(
                     else -> Unit
                 }
             }
+            // (Re)schedule reminders on every start: covers fresh imports and app updates.
+            settingsRepository.current().takeIf { it.onboardingDone }?.let { reminders.apply(it.dailyReminder, it.reminderMinuteOfDay, it.billReminders) }
             _startup.value = StartupState.Ready
         }
     }
