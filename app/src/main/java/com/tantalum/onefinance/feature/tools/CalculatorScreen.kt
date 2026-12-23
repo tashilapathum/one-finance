@@ -49,7 +49,7 @@ import java.math.RoundingMode
 /** Left-to-right with × ÷ before + −, on BigDecimal so 0.1 + 0.2 = 0.3. */
 object Calc {
     fun evaluate(expr: String): BigDecimal? = runCatching {
-        val tokens = Regex("""(\d+\.?\d*%?|[+\-×÷])""").findAll(expr).map { it.value }.toList()
+        val tokens = Regex("""(\d+\.?\d*%?|[+\-−×÷])""").findAll(expr).map { it.value }.toList()
         if (tokens.isEmpty()) return null
         val values = mutableListOf<BigDecimal>()
         val ops = mutableListOf<Char>()
