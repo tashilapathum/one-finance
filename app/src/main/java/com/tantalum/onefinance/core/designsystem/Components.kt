@@ -116,7 +116,10 @@ fun RollingAmount(
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         // Shrink the font so long balances fit on one line instead of clipping.
-        val natural = remember(text, style) { text.sumOf { measurer.measure(it.toString(), style).size.width } }
+        // Digits roll one by one; everything else (currency symbols, separators) stays in whole runs so
+        // scripts with combining marks (රු) are never split apart.
+        val tokens = remember(text) { Regex("\\d|\\D+").findAll(text).map { it.value }.toList() }
+        val natural = remember(tokens, style) { tokens.sumOf { measurer.measure(it, style).size.width } }
         val maxPx = constraints.maxWidth
         val fitted = if (natural > maxPx && maxPx > 0) style.copy(fontSize = style.fontSize * (maxPx.toFloat() / natural) * 0.97f) else style
         if (reduced) {
@@ -127,7 +130,7 @@ fun RollingAmount(
         val up = money >= last.value
         androidx.compose.runtime.SideEffect { last.value = money }
         Row(Modifier.semantics(mergeDescendants = true) { contentDescription = text }) {
-            text.forEachIndexed { i, ch ->
+            tokens.forEachIndexed { i, ch ->
                 AnimatedContent(
                     targetState = ch,
                     transitionSpec = {
@@ -136,7 +139,7 @@ fun RollingAmount(
                             .togetherWith(slideOutVertically(Motion.exit(Motion.STANDARD)) { -it * dir } + fadeOut(Motion.exit(Motion.QUICK)))
                     },
                     label = "digit",
-                ) { c -> Text(c.toString(), style = fitted, color = color) }
+                ) { c -> Text(c, style = fitted, color = color, maxLines = 1, softWrap = false) }
             }
         }
     }

@@ -21,7 +21,9 @@ class MoneyFormatter(
         isGroupingUsed = false
     }
 
-    private val separator = if (symbol.isNotEmpty() && (symbol.last().isLetter() || symbol.last() == '.')) "\u00A0" else ""
+    private val separator = if (symbol.isNotEmpty() && symbol.last().let {
+            it.isLetter() || it == '.' || Character.getType(it) == Character.NON_SPACING_MARK.toInt() || Character.getType(it) == Character.COMBINING_SPACING_MARK.toInt()
+        }) "\u00A0" else ""
 
     /** "Rs. 1,234.50", "-$12.00", or "+Rs. 5.00" with [signed]. */
     fun format(money: Money, signed: Boolean = false, withSymbol: Boolean = true): String {

@@ -124,3 +124,22 @@ class LegacyMapperTest {
         assertEquals("en", plan.languageTag)
     }
 }
+
+/** Same data, Sinhala UI, light theme, no PIN, comma-decimal prefs (written by 1.x in a comma locale). */
+@RunWith(RobolectricTestRunner::class)
+class LegacyMapperSinhalaTest {
+    @Test fun sinhalaCommaLocale() {
+        val tmp = Files.createTempDirectory("legacy-si").toFile()
+        Fixtures.copyTo("seeded-si", File(tmp, "databases"), File(tmp, "shared_prefs"))
+        val snapshot = LegacyReader(File(tmp, "databases"), File(tmp, "shared_prefs/myPref.xml")).read()
+        val plan = LegacyMapper(ImportLabels("පසුම්බිය", "ඉදිරියට ගෙන ආ ශේෂය", "මකා දැමූ ගිණුම"), Locale.forLanguageTag("si-LK")).map(snapshot)
+        val s = plan.settings(AppSettings())
+        assertEquals("si", plan.languageTag)
+        assertEquals(ThemeMode.LIGHT, s.themeMode)
+        assertEquals("රු", s.currencySymbol)
+        assertEquals(6000000L, s.monthlyBudget)
+        assertNull(s.pinHash)
+        assertEquals(HomeTab.WALLET, s.homeTab)
+        assertEquals(Money(8357001), Money(plan.transactions.filter { it.accountId == 1L }.sumOf { it.amount }))
+    }
+}

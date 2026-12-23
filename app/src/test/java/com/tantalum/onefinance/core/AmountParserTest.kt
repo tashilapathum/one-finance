@@ -61,5 +61,6 @@ class AmountParserTest {
         assertEquals("+Rs.\u00A05.00", f.format(Money(500), signed = true))
         assertEquals("$12.00", MoneyFormatter("$", us).format(Money(1200)))
         assertEquals("1234.50", f.formatForInput(Money(123450)))
+        assertEquals("රු\u00A01,234.50", MoneyFormatter("රු", us).format(Money(123450)))
     }
 }
