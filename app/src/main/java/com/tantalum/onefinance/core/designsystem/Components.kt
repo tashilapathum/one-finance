@@ -113,25 +113,31 @@ fun RollingAmount(
 ) {
     val text = LocalMoneyFormatter.current.format(money)
     val reduced = rememberReducedMotion()
-    if (reduced) {
-        Text(text, modifier, style = style, color = color, maxLines = 1)
-        return
-    }
-    val last = remember { LastValue(money) }
-    val up = money >= last.value
-    androidx.compose.runtime.SideEffect { last.value = money }
-    Row(modifier.semantics(mergeDescendants = true) { contentDescription = text }) {
-        // Pad from the right so units stay aligned while the length changes.
-        text.forEachIndexed { i, ch ->
-            AnimatedContent(
-                targetState = ch,
-                transitionSpec = {
-                    val dir = if (up) 1 else -1
-                    (slideInVertically(Motion.enter(Motion.SLOW, i * 12)) { it * dir } + fadeIn(Motion.enter(Motion.SLOW, i * 12)))
-                        .togetherWith(slideOutVertically(Motion.exit(Motion.STANDARD)) { -it * dir } + fadeOut(Motion.exit(Motion.QUICK)))
-                },
-                label = "digit",
-            ) { c -> Text(c.toString(), style = style, color = color) }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        // Shrink the font so long balances fit on one line instead of clipping.
+        val natural = remember(text, style) { text.sumOf { measurer.measure(it.toString(), style).size.width } }
+        val maxPx = constraints.maxWidth
+        val fitted = if (natural > maxPx && maxPx > 0) style.copy(fontSize = style.fontSize * (maxPx.toFloat() / natural) * 0.97f) else style
+        if (reduced) {
+            Text(text, style = fitted, color = color, maxLines = 1)
+            return@BoxWithConstraints
+        }
+        val last = remember { LastValue(money) }
+        val up = money >= last.value
+        androidx.compose.runtime.SideEffect { last.value = money }
+        Row(Modifier.semantics(mergeDescendants = true) { contentDescription = text }) {
+            text.forEachIndexed { i, ch ->
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        val dir = if (up) 1 else -1
+                        (slideInVertically(Motion.enter(Motion.SLOW, i * 12)) { it * dir } + fadeIn(Motion.enter(Motion.SLOW, i * 12)))
+                            .togetherWith(slideOutVertically(Motion.exit(Motion.STANDARD)) { -it * dir } + fadeOut(Motion.exit(Motion.QUICK)))
+                    },
+                    label = "digit",
+                ) { c -> Text(c.toString(), style = fitted, color = color) }
+            }
         }
     }
 }

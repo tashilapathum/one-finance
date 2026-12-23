@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -100,11 +101,13 @@ fun WalletScene(active: Boolean, shift: Float) {
     val float = ambientFloat()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Glow(MaterialTheme.colorScheme.primary, 220.dp, shift)
-        Card(Modifier.pop(a[1].value, shift, 0.5f).graphicsLayer { translationY += float * 6f; rotationZ = -6f }.padding(end = 110.dp, bottom = 90.dp),
+        // Secondary layer: two accounts fanned out behind, drifting against the wallet (counter-motion).
+        Card(Modifier.offset(x = (-64).dp, y = (-78).dp).pop(a[1].value, shift, 0.5f).graphicsLayer { translationY += float * 6f; rotationZ = -9f },
             MaterialTheme.colorScheme.surfaceContainerHighest, Icons.Rounded.AccountBalance, stringResource(R.string.bank_account), MaterialTheme.colorScheme.onSurface)
-        Card(Modifier.pop(a[2].value, shift, 0.8f).graphicsLayer { translationY -= float * 5f; rotationZ = 7f }.padding(start = 120.dp, bottom = 40.dp),
+        Card(Modifier.offset(x = 70.dp, y = (-46).dp).pop(a[2].value, shift, 0.8f).graphicsLayer { translationY -= float * 5f; rotationZ = 8f },
             MaterialTheme.colorScheme.secondaryContainer, Icons.Rounded.AccountBalance, stringResource(R.string.ill_savings), MaterialTheme.colorScheme.onSecondaryContainer)
-        Card(Modifier.pop(a[0].value, shift, 0.2f).padding(top = 70.dp), MaterialTheme.colorScheme.primary, Icons.Rounded.AccountBalanceWallet,
+        // Primary: the wallet, in front.
+        Card(Modifier.offset(y = 52.dp).pop(a[0].value, shift, 0.2f), MaterialTheme.colorScheme.primary, Icons.Rounded.AccountBalanceWallet,
             stringResource(R.string.wallet), MaterialTheme.colorScheme.onPrimary, big = true)
     }
 }

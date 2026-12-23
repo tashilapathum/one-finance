@@ -119,10 +119,10 @@ fun AccountDetailScreen(id: Long, vm: AccountDetailViewModel = koinViewModel(key
                         Action(stringResource(R.string.expense), Icons.Rounded.ArrowUpward, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.EXPENSE, id, lockKind = true) }
                         Action(stringResource(R.string.income), Icons.Rounded.ArrowDownward, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.INCOME, id, lockKind = true) }
                     } else {
-                        Action(stringResource(R.string.deposit), Icons.Rounded.ArrowDownward, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.INCOME, id, lockKind = true) }
-                        Action(stringResource(R.string.pay), Icons.Rounded.Payments, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.EXPENSE, id, lockKind = true) }
+                        Action(stringResource(R.string.deposit), Icons.Rounded.ArrowDownward, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.INCOME, id, lockKind = true, title = R.string.deposit) }
+                        Action(stringResource(R.string.pay), Icons.Rounded.Payments, Modifier.weight(1f)) { entry = EntryRequest(EntryKind.EXPENSE, id, lockKind = true, title = R.string.pay) }
                         if (walletId != null) Action(stringResource(R.string.withdraw), Icons.Rounded.ArrowUpward, Modifier.weight(1f)) {
-                            entry = EntryRequest(EntryKind.TRANSFER, id, transferToId = walletId, lockKind = true)
+                            entry = EntryRequest(EntryKind.TRANSFER, id, transferToId = walletId, lockKind = true, title = R.string.withdraw_to_wallet)
                         }
                     }
                     if (state.otherAccounts.isNotEmpty()) Action(stringResource(R.string.transfer), Icons.Rounded.SwapHoriz, Modifier.weight(1f)) {

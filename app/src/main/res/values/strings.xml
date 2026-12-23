@@ -370,4 +370,6 @@
     <string name="wn_bio_body">If you use a PIN, you can now unlock with your fingerprint or face too.</string>
     <string name="got_it">Got it</string>
     <string name="no_return_yet">No return yet</string>
+    <string name="withdraw_to_wallet">Withdraw to wallet</string>
+    <string name="system_short">System</string>
 </resources>

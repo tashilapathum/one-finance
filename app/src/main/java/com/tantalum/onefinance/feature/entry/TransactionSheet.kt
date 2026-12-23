@@ -131,7 +131,7 @@ fun TransactionSheet(request: EntryRequest, onDismiss: () -> Unit) {
                     }
                 }
             } else {
-                Text(stringResource(if (state.isEdit) R.string.edit_entry else state.kind.label()), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(if (state.isEdit) R.string.edit_entry else state.title ?: state.kind.label()), style = MaterialTheme.typography.titleLarge)
             }
 
             AmountInput(
@@ -187,10 +187,14 @@ fun TransactionSheet(request: EntryRequest, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(Spacing.lg))
             }
 
-            if (state.accounts.size > 1 && !(state.isEdit && state.kind != EntryKind.TRANSFER)) {
-                Label(stringResource(when (state.kind) { EntryKind.INCOME -> R.string.to_account; else -> R.string.from_account }))
-                AccountChips(state.accounts, state.fromId) { vm.setFrom(it) }
-                if (state.kind == EntryKind.TRANSFER) {
+            val showFrom = !state.lockFrom && !(state.isEdit && state.kind != EntryKind.TRANSFER)
+            val showTo = state.kind == EntryKind.TRANSFER && !state.lockTo
+            if (state.accounts.size > 1 && (showFrom || showTo)) {
+                if (showFrom) {
+                    Label(stringResource(when (state.kind) { EntryKind.INCOME -> R.string.to_account; else -> R.string.from_account }))
+                    AccountChips(state.accounts, state.fromId) { vm.setFrom(it) }
+                }
+                if (showTo) {
                     Spacer(Modifier.height(Spacing.md))
                     Label(stringResource(R.string.to_account))
                     AccountChips(state.accounts.filter { it.id != state.fromId }, state.toId) { vm.setTo(it) }

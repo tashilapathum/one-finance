@@ -84,8 +84,10 @@ fun TransactionListItem(
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(Spacing.sm))
+        // In the global feed a transfer is neither in nor out; inside an account it is.
+        val shown = if (tx.type == TxType.TRANSFER && showAccount) tx.amount.abs() else tx.amount
         AmountText(
-            tx.amount, style = AmountStyles.row, signed = tx.type != TxType.TRANSFER,
+            shown, style = AmountStyles.row, signed = tx.type != TxType.TRANSFER || !showAccount,
             colorize = tx.type == TxType.INCOME || tx.type == TxType.EXPENSE || tx.type == TxType.ADJUSTMENT,
         )
     }

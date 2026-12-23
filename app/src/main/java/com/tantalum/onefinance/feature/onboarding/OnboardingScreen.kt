@@ -59,7 +59,6 @@ import com.tantalum.onefinance.core.designsystem.Motion
 import com.tantalum.onefinance.core.designsystem.Spacing
 import com.tantalum.onefinance.core.money.AmountParser
 import com.tantalum.onefinance.core.money.Money
-import com.tantalum.onefinance.data.legacy.LegacyMapper
 import com.tantalum.onefinance.data.prefs.ThemeMode
 import com.tantalum.onefinance.feature.settings.CurrencyChips
 import com.tantalum.onefinance.feature.settings.label
@@ -97,10 +96,10 @@ fun OnboardingScreen(vm: OnboardingViewModel = koinViewModel()) {
                     val page = pages[index]
                     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { page.scene(pager.currentPage == index, offset) }
-                        Text(stringResource(page.title), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center,
+                        Text(stringResource(page.title), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, minLines = 2,
                             modifier = Modifier.graphicsLayer { translationX = offset * 80f; alpha = 1f - offset.absoluteValue.coerceAtMost(1f) })
                         Spacer(Modifier.height(Spacing.md))
-                        Text(stringResource(page.body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                        Text(stringResource(page.body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, minLines = 3,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.graphicsLayer { translationX = offset * 140f; alpha = 1f - offset.absoluteValue.coerceAtMost(1f) })
                         Spacer(Modifier.height(Spacing.xxl))
@@ -140,8 +139,10 @@ private fun SetupPage(vm: OnboardingViewModel) {
     var reminder by rememberSaveable { mutableStateOf(true) }
     val walletName = stringResource(R.string.wallet)
     val startNote = stringResource(R.string.starting_balance)
-    val defaults = listOf(R.string.ill_food, R.string.ill_transport, R.string.cat_shopping, R.string.cat_bills, R.string.cat_health, R.string.cat_other)
-        .mapIndexed { i, id -> stringResource(id) to LegacyMapper.DEFAULT_CATEGORIES.getOrElse(i) { LegacyMapper.DEFAULT_CATEGORIES.last() }.second }
+    val defaults = listOf(
+        R.string.ill_food to 0xFF2E9E6B, R.string.ill_transport to 0xFF2F6FDE, R.string.cat_shopping to 0xFFC2569B,
+        R.string.cat_bills to 0xFFE0A030, R.string.cat_health to 0xFFD1453B, R.string.cat_other to 0xFF8A8F98,
+    ).map { (id, color) -> stringResource(id) to color.toInt() }
     val lang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -176,7 +177,9 @@ private fun SetupPage(vm: OnboardingViewModel) {
         Label(stringResource(R.string.theme))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             ThemeMode.entries.forEachIndexed { i, t ->
-                SegmentedButton(theme == t, { theme = t }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(stringResource(t.label())) }
+                SegmentedButton(theme == t, { theme = t }, SegmentedButtonDefaults.itemShape(i, 3)) {
+                    Text(stringResource(if (t == ThemeMode.SYSTEM) R.string.system_short else t.label()), maxLines = 1)
+                }
             }
         }
         ToggleRow(stringResource(R.string.remind_daily), reminder) { reminder = it }

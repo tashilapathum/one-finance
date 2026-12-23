@@ -39,6 +39,8 @@ data class EntryRequest(
     val edit: Transaction? = null,
     val lockKind: Boolean = false,
     val amount: Money? = null,
+    /** Sheet title when [lockKind] (e.g. "Deposit", "Withdraw"). */
+    val title: Int? = null,
 )
 
 enum class EntryError { AMOUNT, SAME_ACCOUNT, NO_TARGET, INSUFFICIENT }
@@ -57,6 +59,11 @@ data class EntryUiState(
     val error: EntryError? = null,
     val isEdit: Boolean = false,
     val lockKind: Boolean = false,
+    /** Opened from an account screen: that account is fixed. */
+    val lockFrom: Boolean = false,
+    /** Target preset (withdraw to wallet): fixed too. */
+    val lockTo: Boolean = false,
+    val title: Int? = null,
 ) {
     val amount: Money? get() = AmountParser.parse(amountText)?.abs()
     val canTransfer: Boolean get() = accounts.size > 1
@@ -120,6 +127,7 @@ class TransactionEditorViewModel(
             )
         }
         return EntryUiState(kind = request.kind, fromId = request.accountId, toId = request.transferToId, lockKind = request.lockKind,
+            lockFrom = request.lockKind && request.accountId != null, lockTo = request.transferToId != null, title = request.title,
             amountText = request.amount?.let { com.tantalum.onefinance.core.money.MoneyFormatter("").formatForInput(it) }.orEmpty())
     }
 
