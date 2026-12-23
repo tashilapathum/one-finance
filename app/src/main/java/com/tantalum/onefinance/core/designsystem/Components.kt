@@ -311,3 +311,7 @@ fun rememberFreshSwipeState(): androidx.compose.material3.SwipeToDismissBoxState
         )
     }
 }
+
+/** The UI locale, observed so per-app language changes recompose. */
+@Composable
+fun currentLocale(): java.util.Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]

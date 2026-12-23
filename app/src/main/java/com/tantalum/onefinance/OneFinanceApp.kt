@@ -24,6 +24,7 @@ class OneFinanceApp : Application() {
             modules(appModule, dataModule, viewModelModule)
         }
         Channels.create(this)
+        com.tantalum.onefinance.widget.BalanceWidget.keepUpdated(this, get(), get(), get())
         get<CoroutineScope>().launch {
             val s = get<SettingsRepository>().settings.first()
             if (s.onboardingDone) get<ReminderScheduler>().apply(s.dailyReminder, s.reminderMinuteOfDay, s.billReminders)

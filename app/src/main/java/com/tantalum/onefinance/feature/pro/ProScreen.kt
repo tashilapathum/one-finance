@@ -27,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,7 +58,7 @@ fun ProScreen(vm: ProViewModel = koinViewModel()) {
     val isPro by vm.isPro.collectAsStateWithLifecycle()
     val price by vm.price.collectAsStateWithLifecycle()
     val purchase by vm.purchase.collectAsStateWithLifecycle()
-    val activity = LocalContext.current as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     Scaffold(topBar = { BackTopBar("") }) { padding ->
         LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), start = Spacing.gutter, end = Spacing.gutter, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {

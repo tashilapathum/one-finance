@@ -147,7 +147,7 @@ private fun Delta(label: String, now: Money, before: Money, goodWhenUp: Boolean,
             val text = when {
                 change.isZero -> stringResource(R.string.same_as_before)
                 pct == null -> stringResource(R.string.new_this_period)
-                else -> String.format(Locale.getDefault(), "%+.0f%% ", pct) + stringResource(R.string.vs_before)
+                else -> String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "%+.0f%% ", pct) + stringResource(R.string.vs_before)
             }
             Text(text, style = MaterialTheme.typography.bodySmall,
                 color = if (change.isZero) MaterialTheme.colorScheme.onSurfaceVariant else if (good) FinanceTheme.colors.income else FinanceTheme.colors.expense)
@@ -171,7 +171,7 @@ private fun SpendingChart(s: PeriodSummary) {
         Row {
             val labels = when (s.kind) {
                 PeriodKind.DAY -> listOf("0:00", "6:00", "12:00", "18:00", "23:00")
-                PeriodKind.WEEK -> (0 until 7).map { s.range.startMillis.toLocalDate().plusDays(it.toLong()).dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()) }
+                PeriodKind.WEEK -> (0 until 7).map { s.range.startMillis.toLocalDate().plusDays(it.toLong()).dayOfWeek.getDisplayName(TextStyle.NARROW, com.tantalum.onefinance.core.designsystem.currentLocale()) }
                 PeriodKind.MONTH -> listOf("1", "8", "15", "22", s.series.size.toString())
             }
             labels.forEachIndexed { i, l ->
@@ -208,7 +208,7 @@ private fun CategoryCard(s: PeriodSummary) {
                 Spacer(Modifier.width(Spacing.sm))
                 Text(share.category?.name ?: stringResource(R.string.uncategorized), style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(String.format(Locale.getDefault(), "%.0f%%  ", share.fraction * 100), style = AmountStyles.small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "%.0f%%  ", share.fraction * 100), style = AmountStyles.small, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 AmountText(share.total, style = AmountStyles.row)
             }
         }

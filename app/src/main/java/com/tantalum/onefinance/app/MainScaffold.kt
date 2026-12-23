@@ -101,8 +101,7 @@ val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("no snac
 /** The one snackbar host, shared so [UndoBus] messages can be shown from outside the scaffold. */
 object SnackbarHolder { val host = SnackbarHostState() }
 
-@Composable
-fun LocalSnackbarOrNull(): SnackbarHostState? = SnackbarHolder.host
+fun appSnackbarHost(): SnackbarHostState = SnackbarHolder.host
 
 /** Navigation callbacks shared by every screen. */
 class AppNavigator(private val nav: NavHostController) {

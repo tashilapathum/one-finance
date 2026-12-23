@@ -39,6 +39,7 @@ import com.tantalum.onefinance.navigation.LicensesRoute
 fun AboutScreen() {
     val nav = LocalNavigator.current
     val context = LocalContext.current
+    val shareText = stringResource(R.string.share_text)
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
     Scaffold(topBar = { BackTopBar(stringResource(R.string.about)) }) { padding ->
         LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 40.dp)) {
@@ -58,7 +59,7 @@ fun AboutScreen() {
             item { Link(stringResource(R.string.report_problem)) { open("https://github.com/tashilapathum/one-finance/issues") } }
             item { Link(stringResource(R.string.share_app)) {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text)), null))
+                    .putExtra(Intent.EXTRA_TEXT, shareText), null))
             } }
             item { Link(stringResource(R.string.open_source_licenses)) { nav.open(LicensesRoute) } }
         }

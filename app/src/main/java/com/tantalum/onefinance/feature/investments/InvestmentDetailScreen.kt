@@ -99,7 +99,7 @@ fun InvestmentDetailScreen(id: Long, vm: InvestmentDetailViewModel = koinViewMod
                             Text(stringResource(R.string.profit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AmountText(inv.profit, style = AmountStyles.row, signed = true, colorize = true)
-                                Text(String.format(java.util.Locale.getDefault(), "  %+.1f%%", inv.profitPercent), style = AmountStyles.small,
+                                Text(String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "  %+.1f%%", inv.profitPercent), style = AmountStyles.small,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

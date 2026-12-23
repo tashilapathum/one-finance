@@ -58,6 +58,12 @@ class RootViewModel(
         }
     }
 
+    private val _pendingEntry = MutableStateFlow<com.tantalum.onefinance.feature.entry.EntryKind?>(null)
+    /** An entry sheet requested from outside the app (home-screen widget). */
+    val pendingEntry: StateFlow<com.tantalum.onefinance.feature.entry.EntryKind?> = _pendingEntry.asStateFlow()
+    fun requestEntry(kind: com.tantalum.onefinance.feature.entry.EntryKind) { _pendingEntry.value = kind }
+    fun consumeEntry() { _pendingEntry.value = null }
+
     fun unlock() { _unlocked.value = true }
     fun lock() { _unlocked.value = false }
 

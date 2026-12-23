@@ -10,7 +10,6 @@
     <string name="tab_invest">Invest</string>
     <string name="tab_tools">Tools</string>
     <string name="entry_deleted">Entry deleted</string>
-    <string name="entry_saved">Saved</string>
     <string name="undo">Undo</string>
     <string name="edit_entry">Edit entry</string>
     <string name="expense">Expense</string>
@@ -372,4 +371,6 @@
     <string name="no_return_yet">No return yet</string>
     <string name="withdraw_to_wallet">Withdraw to wallet</string>
     <string name="system_short">System</string>
+    <string name="widget_name">Wallet balance</string>
+    <string name="widget_description">Your wallet balance with one-tap expense and income</string>
 </resources>

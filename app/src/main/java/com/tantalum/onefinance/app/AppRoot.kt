@@ -104,7 +104,7 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
                     Gate.FAILED -> MigrationFailedScreen((startup as? StartupState.MigrationFailed)?.message.orEmpty(), vm::start, vm::latestBackup)
                     Gate.ONBOARDING -> OnboardingScreen()
                     Gate.LOCKED -> LockScreen(s.pinHash!!, s.pinSalt!!, s.biometricUnlock, vm::unlock)
-                    Gate.MAIN -> Main(s.homeTab, s.confirmExit, s.lastWhatsNewVersion, onExit)
+                    Gate.MAIN -> Main(s.homeTab, s.confirmExit, s.lastWhatsNewVersion, onExit, vm)
                 }
             }
         }
@@ -112,14 +112,18 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
 }
 
 @Composable
-private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExit: Boolean, whatsNewSeen: Int, onExit: () -> Unit) {
+private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExit: Boolean, whatsNewSeen: Int, onExit: () -> Unit, vm: RootViewModel) {
     val undoBus: UndoBus = koinInject()
     val settings: SettingsRepository = koinInject()
     val scope = rememberCoroutineScope()
     var askExit by remember { mutableStateOf(false) }
+    val pending by vm.pendingEntry.collectAsStateWithLifecycle()
     Box {
         MainScaffold(homeTab)
         SnackbarBridge(undoBus)
+    }
+    pending?.let { kind ->
+        com.tantalum.onefinance.feature.entry.TransactionSheet(com.tantalum.onefinance.feature.entry.EntryRequest(kind)) { vm.consumeEntry() }
     }
     if (whatsNewSeen < OnboardingViewModel.WHATS_NEW_VERSION) {
         WhatsNewSheet { scope.launch { settings.update { it.copy(lastWhatsNewVersion = OnboardingViewModel.WHATS_NEW_VERSION) } } }
@@ -135,9 +139,8 @@ private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExi
 /** Shows [UndoBus] messages in the main scaffold's snackbar host. */
 @Composable
 private fun SnackbarBridge(bus: UndoBus) {
-    val host = LocalSnackbarOrNull()
-    LaunchedEffect(bus, host) {
-        val h = host ?: return@LaunchedEffect
+    val h = remember { appSnackbarHost() }
+    LaunchedEffect(bus, h) {
         bus.messages.collect { m ->
             launch {
                 val r = h.showSnackbar(m.text, m.actionLabel, withDismissAction = false,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">දින %d</item>
+        <item quantity="other">දින %d</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">මාස %d</item>
+        <item quantity="other">මාස %d</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">අවුරුදු %d</item>
+        <item quantity="other">අවුරුදු %d</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="one">අයිතම %d</item>
+        <item quantity="other">අයිතම %d</item>
+    </plurals>
+</resources>

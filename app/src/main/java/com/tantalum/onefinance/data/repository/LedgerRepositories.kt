@@ -37,6 +37,12 @@ class AccountRepository(private val db: AppDatabase) {
 
     suspend fun bankCount(): Int = dao.bankCount()
 
+    /** The wallet can't be renamed by the user, so it always carries the current UI language's name. */
+    suspend fun syncWalletName(localized: String) {
+        val wallet = dao.wallet() ?: return
+        if (wallet.name != localized) dao.update(wallet.copy(name = localized))
+    }
+
     suspend fun createBank(name: String, details: String, opening: Money, createdNote: String): Long = db.withTransaction {
         val now = System.currentTimeMillis()
         val id = dao.insert(AccountEntity(name = name.trim(), kind = AccountKind.BANK, details = details.trim(), createdAt = now))

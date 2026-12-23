@@ -141,7 +141,7 @@ private fun InvestmentCard(inv: Investment, modifier: Modifier = Modifier, onCli
             Column(horizontalAlignment = Alignment.End) {
                 AmountText(inv.value, style = AmountStyles.row)
                 if (inv.hasReturn) {
-                    val pct = String.format(java.util.Locale.getDefault(), "%+.1f%%", inv.profitPercent)
+                    val pct = String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "%+.1f%%", inv.profitPercent)
                     Text(pct, style = AmountStyles.small, color = if (inv.profit.isNegative) FinanceTheme.colors.expense else FinanceTheme.colors.income)
                 } else Text(stringResource(R.string.no_return_yet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
