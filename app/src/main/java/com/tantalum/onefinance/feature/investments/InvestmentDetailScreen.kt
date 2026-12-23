@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -91,19 +92,19 @@ fun InvestmentDetailScreen(id: Long, vm: InvestmentDetailViewModel = koinViewMod
                     AmountText(inv.value, style = AmountStyles.hero, autoSize = true)
                     Spacer(Modifier.height(Spacing.md))
                     Row {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = Spacing.sm)) {
                             Text(stringResource(R.string.invested), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            AmountText(inv.invested, style = AmountStyles.row)
+                            AmountText(inv.invested, style = AmountStyles.row, autoSize = true)
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = Spacing.sm)) {
                             Text(stringResource(R.string.profit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                AmountText(inv.profit, style = AmountStyles.row, signed = true, colorize = true)
-                                Text(String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "  %+.1f%%", inv.profitPercent), style = AmountStyles.small,
+                            if (inv.hasReturn) {
+                                AmountText(inv.profit, style = AmountStyles.row, signed = true, colorize = true, autoSize = true)
+                                Text(String.format(com.tantalum.onefinance.core.designsystem.currentLocale(), "%+.1f%%", inv.profitPercent), style = AmountStyles.small,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            } else Text(stringResource(R.string.no_return_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Column(Modifier.weight(0.7f)) {
+                        Column(Modifier.weight(0.8f)) {
                             Text(stringResource(R.string.held), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(durationLabel(inv.startedAt), style = MaterialTheme.typography.bodyLarge)
                         }
@@ -112,9 +113,9 @@ fun InvestmentDetailScreen(id: Long, vm: InvestmentDetailViewModel = koinViewMod
             }
             item(key = "actions") {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.enterOnce(1)) {
-                    FilledTonalButton({ dialog = "funds" }, Modifier.weight(1f)) { Icon(Icons.Rounded.Add, null); Text(stringResource(R.string.add_funds)) }
-                    FilledTonalButton({ dialog = "return" }, Modifier.weight(1f)) { Icon(Icons.Rounded.TrendingUp, null); Text(stringResource(R.string.add_return)) }
-                    FilledTonalButton({ dialog = "note" }, Modifier.weight(0.8f)) { Icon(Icons.Rounded.NoteAdd, null); Text(stringResource(R.string.note)) }
+                    StackedAction(stringResource(R.string.add_funds), Icons.Rounded.Add, Modifier.weight(1f)) { dialog = "funds" }
+                    StackedAction(stringResource(R.string.add_return), Icons.Rounded.TrendingUp, Modifier.weight(1f)) { dialog = "return" }
+                    StackedAction(stringResource(R.string.note), Icons.Rounded.NoteAdd, Modifier.weight(1f)) { dialog = "note" }
                 }
             }
             item(key = "h") { Text(stringResource(R.string.history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.sm)) }
@@ -183,4 +184,14 @@ private fun NoteDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
         confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { onSave(text) }) { Text(stringResource(R.string.add)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun StackedAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    FilledTonalButton(onClick, modifier.height(64.dp), shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(4.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, Modifier.size(20.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+    }
 }
