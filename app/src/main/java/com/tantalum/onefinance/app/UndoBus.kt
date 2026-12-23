@@ -17,6 +17,6 @@ class UndoBus(private val appScope: CoroutineScope) {
 
     fun runUndo(message: UndoMessage) {
         val undo = message.undo ?: return
-        appScope.launch { undo() }
+        appScope.launch { runCatching { undo() }.onFailure { android.util.Log.e("UndoBus", "undo failed", it) } }
     }
 }

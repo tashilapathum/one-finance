@@ -181,7 +181,7 @@ private fun DayHeader(date: LocalDate, net: com.tantalum.onefinance.core.money.M
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeRow(@Suppress("UNUSED_PARAMETER") tx: Transaction, onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val dismiss = rememberSwipeToDismissBoxState()
+    val dismiss = com.tantalum.onefinance.core.designsystem.rememberFreshSwipeState()
     SwipeToDismissBox(
         state = dismiss, modifier = modifier, enableDismissFromStartToEnd = false,
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },

@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -191,26 +192,30 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
 
 @Composable
 private fun BalanceCard(balance: Money, netWorth: Money?, onEdit: () -> Unit, modifier: Modifier = Modifier) {
+    // Light: solid brand blue. Dark: the deeper container tone, so the card doesn't glare at night.
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val container = if (dark) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
+    val content = if (dark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary
     Surface(
         modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onEdit),
-        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primary,
+        shape = MaterialTheme.shapes.large, color = container, contentColor = content,
     ) {
         Column(Modifier.padding(Spacing.xl)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.in_your_wallet), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f), modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.Edit, stringResource(R.string.set_wallet_balance), tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                    color = content.copy(alpha = 0.8f), modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.Edit, stringResource(R.string.set_wallet_balance), tint = content.copy(alpha = 0.7f),
                     modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.height(Spacing.sm))
-            RollingAmount(balance, color = MaterialTheme.colorScheme.onPrimary)
+            RollingAmount(balance, color = content)
             if (netWorth != null) {
                 Spacer(Modifier.height(Spacing.md))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.all_accounts), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                        color = content.copy(alpha = 0.8f))
                     Spacer(Modifier.width(Spacing.sm))
-                    AmountText(netWorth, style = AmountStyles.small, color = MaterialTheme.colorScheme.onPrimary)
+                    AmountText(netWorth, style = AmountStyles.small, color = content)
                 }
             }
         }

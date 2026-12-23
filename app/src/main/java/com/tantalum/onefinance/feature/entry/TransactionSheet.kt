@@ -102,14 +102,13 @@ fun TransactionSheet(request: EntryRequest, onDismiss: () -> Unit) {
     val txRepo: TransactionRepository = koinInject()
     val deletedText = stringResource(R.string.entry_deleted)
     val undoText = stringResource(R.string.undo)
-    val savedText = stringResource(R.string.entry_saved)
 
     fun close() = scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() }
 
     LaunchedEffect(vm) {
         vm.events.collect { e ->
             when (e) {
-                EntryEvent.Saved -> undoBus.post(UndoMessage(savedText))
+                EntryEvent.Saved -> Unit // the new row sliding into the list is the confirmation
                 is EntryEvent.Deleted -> undoBus.post(UndoMessage(deletedText, undoText) { txRepo.restore(e.rows) })
             }
             close()

@@ -241,7 +241,8 @@ fun SpeedDial(
                 exit = fadeOut(Motion.exit()) + scaleOut(Motion.exit(), targetScale = 0.8f),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest, shadowElevation = 2.dp) {
+                    Surface(onClick = { onExpandedChange(false); action.onClick() }, shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest, shadowElevation = 2.dp) {
                         Text(action.label, Modifier.padding(horizontal = Spacing.md, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
                     }
                     Spacer(Modifier.width(Spacing.md))
@@ -289,5 +290,18 @@ fun KeyValueRow(label: String, modifier: Modifier = Modifier, value: @Composable
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         value()
+    }
+}
+
+/**
+ * Swipe state that is *not* saveable: a deleted row restored by Undo comes back with the same key,
+ * and a restored "dismissed" state would delete it again.
+ */
+@Composable
+fun rememberFreshSwipeState(): androidx.compose.material3.SwipeToDismissBoxState {
+    return remember {
+        androidx.compose.material3.SwipeToDismissBoxState(
+            androidx.compose.material3.SwipeToDismissBoxValue.Settled, positionalThreshold = { it * 0.4f },
+        )
     }
 }

@@ -55,6 +55,7 @@ import com.tantalum.onefinance.core.designsystem.IconBadge
 import com.tantalum.onefinance.core.designsystem.LocalMoneyFormatter
 import com.tantalum.onefinance.core.designsystem.PrimaryFab
 import com.tantalum.onefinance.core.designsystem.Spacing
+import com.tantalum.onefinance.core.designsystem.readable
 import com.tantalum.onefinance.core.money.AmountParser
 import com.tantalum.onefinance.core.money.Money
 import com.tantalum.onefinance.data.billing.ProLimits
@@ -115,7 +116,7 @@ fun QuickListScreen(vm: QuickListViewModel = koinViewModel()) {
             items(state.items, key = { it.id }) { item ->
                 Row(Modifier.animateItem().fillMaxWidth().clickable { editing = item }.padding(horizontal = Spacing.gutter, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.Bolt, item.category?.let { Color(it.color) } ?: MaterialTheme.colorScheme.primary)
+                    IconBadge(Icons.Rounded.Bolt, item.category?.let { Color(it.color).readable() } ?: MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(Spacing.md))
                     Column(Modifier.weight(1f)) {
                         Text(item.name, style = MaterialTheme.typography.bodyLarge)

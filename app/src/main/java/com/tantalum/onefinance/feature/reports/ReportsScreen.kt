@@ -196,9 +196,9 @@ private fun CategoryCard(s: PeriodSummary) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Donut(s.byCategory.mapIndexed { i, c -> DonutSlice(c.fraction, colors[i]) }, MaterialTheme.colorScheme.surfaceContainerHighest)
             Spacer(Modifier.width(Spacing.lg))
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.spent), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                AmountText(s.expense, style = AmountStyles.large)
+                AmountText(s.expense, style = AmountStyles.large, autoSize = true)
             }
         }
         Spacer(Modifier.height(Spacing.md))

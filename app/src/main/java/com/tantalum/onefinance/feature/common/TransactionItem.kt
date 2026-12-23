@@ -29,6 +29,7 @@ import com.tantalum.onefinance.core.designsystem.AmountStyles
 import com.tantalum.onefinance.core.designsystem.AmountText
 import com.tantalum.onefinance.core.designsystem.FinanceTheme
 import com.tantalum.onefinance.core.designsystem.IconBadge
+import com.tantalum.onefinance.core.designsystem.readable
 import com.tantalum.onefinance.core.designsystem.Spacing
 import com.tantalum.onefinance.core.time.Formats
 import com.tantalum.onefinance.data.db.TxType
@@ -99,6 +100,6 @@ fun LetterBadge(name: String, color: Color, size: androidx.compose.ui.unit.Dp = 
         Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size / 3)).background(color.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = color)
+        Text(name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = color.readable())
     }
 }

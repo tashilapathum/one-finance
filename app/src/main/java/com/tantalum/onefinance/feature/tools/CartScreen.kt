@@ -110,7 +110,7 @@ fun CartScreen(vm: CartViewModel = koinViewModel()) {
         }
         LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 96.dp)) {
             items(state.items, key = { it.id }) { item ->
-                val swipe = rememberSwipeToDismissBoxState()
+                val swipe = com.tantalum.onefinance.core.designsystem.rememberFreshSwipeState()
                 SwipeToDismissBox(
                     swipe, modifier = Modifier.animateItem(), enableDismissFromStartToEnd = false,
                     onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) vm.delete(item, removed, undo) },

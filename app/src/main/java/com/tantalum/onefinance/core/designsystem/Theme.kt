@@ -15,6 +15,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tantalum.onefinance.data.prefs.ThemeMode
@@ -134,6 +136,15 @@ fun OneFinanceTheme(
         dark -> DarkColors
         else -> LightColors
     }
+    // Status/navigation bar icons follow the app theme, not the system theme.
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
     CompositionLocalProvider(LocalFinanceColors provides if (dark) DarkFinance else LightFinance) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
     }
@@ -141,4 +152,20 @@ fun OneFinanceTheme(
 
 object FinanceTheme {
     val colors: FinanceColors @Composable get() = LocalFinanceColors.current
+}
+
+/**
+ * User-picked (or imported 1.x random) colours can be too pale on white or too dark on black.
+ * Returns a variant with enough contrast for text/icons on the current background.
+ */
+@Composable
+fun Color.readable(): Color {
+    val bg = MaterialTheme.colorScheme.background
+    val dark = bg.luminance() < 0.5f
+    val l = luminance()
+    return when {
+        !dark && l > 0.45f -> lerp(this, Color.Black, ((l - 0.45f) / 0.55f).coerceIn(0.25f, 0.6f))
+        dark && l < 0.12f -> lerp(this, Color.White, 0.45f)
+        else -> this
+    }
 }
