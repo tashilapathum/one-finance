@@ -285,7 +285,7 @@ fun SummaryCard(
             val kinds = PeriodKind.entries
             kinds.forEachIndexed { i, k ->
                 SegmentedButton(selected = period == k, onClick = { onPeriod(k) }, shape = SegmentedButtonDefaults.itemShape(i, kinds.size)) {
-                    Text(stringResource(when (k) { PeriodKind.DAY -> R.string.today; PeriodKind.WEEK -> R.string.this_week; PeriodKind.MONTH -> R.string.this_month }), maxLines = 1)
+                    Text(stringResource(when (k) { PeriodKind.DAY -> R.string.today; PeriodKind.WEEK -> R.string.seg_week; PeriodKind.MONTH -> R.string.seg_month }), maxLines = 1)
                 }
             }
         }
@@ -298,9 +298,8 @@ fun SummaryCard(
             Spacer(Modifier.height(Spacing.lg))
             val used by animateFloatAsState(summary.budgetUsed.coerceAtMost(1f), Motion.standard(Motion.SLOW), label = "budget")
             val over = summary.budgetLeft?.isNegative == true
+            Text(stringResource(R.string.budget_left), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.budget_left), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f))
                 AmountText(summary.budgetLeft ?: Money.ZERO, style = AmountStyles.row,
                     color = if (over) FinanceTheme.colors.expense else MaterialTheme.colorScheme.onSurface)
                 Text(" / ", style = AmountStyles.small, color = MaterialTheme.colorScheme.onSurfaceVariant)

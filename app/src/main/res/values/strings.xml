@@ -373,4 +373,6 @@
     <string name="system_short">System</string>
     <string name="widget_name">Wallet balance</string>
     <string name="widget_description">Your wallet balance with one-tap expense and income</string>
+    <string name="seg_week">Week</string>
+    <string name="seg_month">Month</string>
 </resources>

@@ -12,6 +12,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.AccountBalance
@@ -135,12 +138,33 @@ fun MainScaffold(homeTab: HomeTab) {
     val destination = entry?.destination
     val onTab = destination == null || tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.type) } }
 
+    // Wide windows (landscape, tablets, unfolded) get a side rail instead of the bottom bar.
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     CompositionLocalProvider(LocalNavigator provides navigator, LocalSnackbar provides snackbar) {
+        androidx.compose.foundation.layout.Row {
+        if (wide && onTab) {
+            androidx.compose.material3.NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars.only(
+                    androidx.compose.foundation.layout.WindowInsetsSides.Vertical + androidx.compose.foundation.layout.WindowInsetsSides.Start)),
+            ) {
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                tabs.forEach { tab ->
+                    val selected = destination?.hierarchy?.any { it.hasRoute(tab.type) } == true
+                    androidx.compose.material3.NavigationRailItem(
+                        selected = selected, onClick = { navigator.tab(tab.route) },
+                        icon = { Icon(tab.icon, contentDescription = null) }, label = { Text(stringResource(tab.label), maxLines = 1) },
+                        colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                    )
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            }
+        }
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (onTab) {
+                if (onTab && !wide) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         tabs.forEach { tab ->
                             val selected = destination?.hierarchy?.any { it.hasRoute(tab.type) } == true
@@ -184,6 +208,7 @@ fun MainScaffold(homeTab: HomeTab) {
                 composable<LoansRoute> { LoansScreen() }
                 composable<CalculatorRoute> { CalculatorScreen() }
             }
+        }
         }
     }
 }

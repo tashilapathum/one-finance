@@ -372,4 +372,6 @@
     <string name="system_short">පද්ධතිය</string>
     <string name="widget_name">පසුම්බියේ ශේෂය</string>
     <string name="widget_description">එක් තට්ටුවෙන් වියදම් සහ ආදායම් සමඟ ඔබේ පසුම්බියේ ශේෂය</string>
+    <string name="seg_week">සතිය</string>
+    <string name="seg_month">මාසය</string>
 </resources>
