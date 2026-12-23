@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">One Finance</string>
+    <string name="wallet">Wallet</string>
+    <string name="balance_carried_over">Balance carried over</string>
+    <string name="deleted_account">Deleted account</string>
 </resources>

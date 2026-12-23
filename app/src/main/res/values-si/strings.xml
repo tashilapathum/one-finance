@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallet">පසුම්බිය</string>
+    <string name="balance_carried_over">ඉදිරියට ගෙන ආ ශේෂය</string>
+    <string name="deleted_account">මකා දැමූ ගිණුම</string>
+</resources>

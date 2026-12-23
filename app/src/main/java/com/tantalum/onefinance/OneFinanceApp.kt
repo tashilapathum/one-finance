@@ -9,7 +9,7 @@ class OneFinanceApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@OneFinanceApp)
-            modules(emptyList())
+            modules(com.tantalum.onefinance.di.dataModule)
         }
     }
 }
