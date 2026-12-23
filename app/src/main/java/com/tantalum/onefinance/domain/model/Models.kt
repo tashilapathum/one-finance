@@ -98,7 +98,10 @@ data class Investment(
     val startedAt: Long,
     val tag: String,
 ) {
-    val profit: Money get() = returned - invested
+    /** 1.x and 2.0 both treat a zero return as "nothing recorded yet", not as a total loss. */
+    val hasReturn: Boolean get() = !returned.isZero
+    val value: Money get() = if (hasReturn) returned else invested
+    val profit: Money get() = value - invested
     val profitPercent: Double get() = if (invested.isZero) 0.0 else profit.minor * 100.0 / invested.minor
 }
 

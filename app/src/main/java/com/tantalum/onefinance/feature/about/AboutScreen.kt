@@ -1,0 +1,79 @@
+package com.tantalum.onefinance.feature.about
+
+import android.content.Intent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
+import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
+import com.tantalum.onefinance.BuildConfig
+import com.tantalum.onefinance.R
+import com.tantalum.onefinance.app.LocalNavigator
+import com.tantalum.onefinance.core.designsystem.Spacing
+import com.tantalum.onefinance.feature.common.BackTopBar
+import com.tantalum.onefinance.navigation.LicensesRoute
+
+@Composable
+fun AboutScreen() {
+    val nav = LocalNavigator.current
+    val context = LocalContext.current
+    fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+    Scaffold(topBar = { BackTopBar(stringResource(R.string.about)) }) { padding ->
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 40.dp)) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)))
+                    Spacer(Modifier.height(Spacing.md))
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.version_x, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(Spacing.md))
+                    Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            item { Link(stringResource(R.string.rate_app)) { open("https://play.google.com/store/apps/details?id=com.tantalum.onefinance") } }
+            item { Link(stringResource(R.string.source_code)) { open("https://github.com/tashilapathum/one-finance") } }
+            item { Link(stringResource(R.string.report_problem)) { open("https://github.com/tashilapathum/one-finance/issues") } }
+            item { Link(stringResource(R.string.share_app)) {
+                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text)), null))
+            } }
+            item { Link(stringResource(R.string.open_source_licenses)) { nav.open(LicensesRoute) } }
+        }
+    }
+}
+
+@Composable
+private fun Link(text: String, onClick: () -> Unit) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.gutter, vertical = 16.dp))
+}
+
+@Composable
+fun LicensesScreen() {
+    Scaffold(topBar = { BackTopBar(stringResource(R.string.open_source_licenses)) }) { padding ->
+        val libraries = produceLibraries()
+        LibrariesContainer(libraries.value, Modifier.fillMaxSize(), contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
+    }
+}

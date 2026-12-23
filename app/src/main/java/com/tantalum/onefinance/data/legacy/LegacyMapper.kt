@@ -168,6 +168,10 @@ class LegacyMapper(
             }
         }
 
+        // 1.x wrote a payment/transfer twice: a transaction row and an activity note with the same millis.
+        val txKeys = txs.map { it.accountId to it.timestamp }.toSet()
+        events.removeAll { (it.accountId to it.timestamp) in txKeys }
+
         // ---- reconcile balances with "carried over" adjustments ----------------------------
         expected.forEach { (accountId, target) ->
             val sum = txs.filter { it.accountId == accountId }.sumOf { it.amount }

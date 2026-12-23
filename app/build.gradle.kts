@@ -109,7 +109,6 @@ dependencies {
     implementation(libs.glance.material3)
     implementation(libs.biometric)
     implementation(libs.splashscreen)
-    implementation(libs.vico.compose.m3)
     implementation(libs.aboutlibraries.compose)
     coreLibraryDesugaring(libs.desugar)
 

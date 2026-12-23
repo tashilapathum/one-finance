@@ -49,8 +49,8 @@ class LegacyMapperTest {
     @Test fun accounts() {
         assertEquals(listOf(AccountKind.WALLET, AccountKind.BANK, AccountKind.BANK), plan.accounts.map { it.kind })
         assertEquals("Savings acc 1234", accountNamed("Commercial Bank").details)
-        assertEquals(5, plan.accountEvents.count { it.accountId == accountNamed("Commercial Bank").id })
-        assertEquals(3, plan.accountEvents.count { it.accountId == accountNamed("Sampath Savings").id })
+        assertEquals(4, plan.accountEvents.count { it.accountId == accountNamed("Commercial Bank").id })
+        assertEquals(2, plan.accountEvents.count { it.accountId == accountNamed("Sampath Savings").id })
     }
 
     @Test fun transactions() {
