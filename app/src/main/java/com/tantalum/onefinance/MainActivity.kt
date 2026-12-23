@@ -19,9 +19,17 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : AppCompatActivity() {
     private val root: RootViewModel by viewModel()
 
-    /** Re-lock when the whole app goes to the background (not on rotation or a dialog). */
+    /**
+     * Re-lock after the whole app has been in the background for a while. A short grace period lets
+     * the file picker, Play billing, share sheet or biometric prompt come and go without locking
+     * (which would also tear down the screen waiting for their result).
+     */
     private val lockObserver = object : DefaultLifecycleObserver {
-        override fun onStop(owner: LifecycleOwner) { root.lock() }
+        private var stoppedAt = 0L
+        override fun onStop(owner: LifecycleOwner) { stoppedAt = android.os.SystemClock.elapsedRealtime() }
+        override fun onStart(owner: LifecycleOwner) {
+            if (stoppedAt != 0L && android.os.SystemClock.elapsedRealtime() - stoppedAt > LOCK_GRACE_MS) root.lock()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +57,10 @@ class MainActivity : AppCompatActivity() {
             "income" -> root.requestEntry(com.tantalum.onefinance.feature.entry.EntryKind.INCOME)
         }
         intent?.removeExtra(com.tantalum.onefinance.widget.EXTRA_ENTRY)
+    }
+
+    companion object {
+        private const val LOCK_GRACE_MS = 30_000L
     }
 
     override fun onDestroy() {
