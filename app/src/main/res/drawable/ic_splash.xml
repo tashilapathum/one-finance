@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher mark on its circle, as a vector: the splash draws it at 288dp, where the 108dp
+     launcher bitmaps blur. The circle fills the 192dp area the system keeps visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="#FDD1FF"
+        android:pathData="M144,48a96,96 0,1 1,0 192a96,96 0,1 1,0 -192z" />
+    <path android:pathData="M97.61,192.55L103.01,187.15A49.82,49.82 0 0,1 136.5,102.13L138.24,95.9L156.96,114.62L191.74,93.96L239.98,142.2A96,96 0 0,1 145.06,239.99Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#08000000"
+                android:endX="220"
+                android:endY="220"
+                android:startColor="#38000000"
+                android:startX="110"
+                android:startY="110"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#4B0651"
+        android:fillType="evenOdd"
+        android:pathData="M138.24,109.58A42.34,42.34 0 1,0 163.72,185.73L171.08,195.51Q172.82,197.81 170.48,199.48A57.46,57.46 0 1,1 135.36,94.54Q138.24,94.46 138.24,97.34ZM138.24,117.36A34.56,34.56 0 0,1 138.24,186.48A34.56,34.56 0 0,1 138.24,117.36ZM134.06,132.48L134.35,132.48L134.35,129.02A3.89,3.89 0 0,1 142.13,129.02L142.13,132.48A11.66,11.66 0 0,1 151.97,137.45A3.89,3.89 0 0,1 145.6,141.91A3.89,3.89 0 0,0 142.42,140.26L134.06,140.26A3.89,3.89 0 0,0 134.06,148.03L142.42,148.03A11.66,11.66 0 0,1 142.42,171.36L142.13,171.36L142.13,174.82A3.89,3.89 0 0,1 134.35,174.82L134.35,171.36A11.66,11.66 0 0,1 125.96,168.09A3.89,3.89 0 0,1 131.36,162.49A3.89,3.89 0 0,0 134.06,163.58L142.42,163.58A3.89,3.89 0 0,0 142.42,155.81L134.06,155.81A11.66,11.66 0 0,1 134.06,132.48ZM155.23,113.14L155.23,81.36Q155.23,78.48 158.17,78.62A52.85,52.85 0 0,1 207.14,128.45Q207.22,131.33 204.34,131.33L175.23,131.33A42.34,42.34 0 0,0 155.23,113.14ZM180.34,147.46L204.34,147.46Q207.22,147.46 207.13,150.33A47.17,47.17 0 0,1 191.61,182.51Q189.41,184.37 187.68,182.07L177.29,168.28A42.34,42.34 0 0,0 180.34,147.46Z" />
+</vector>
