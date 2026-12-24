@@ -12,6 +12,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
@@ -145,8 +147,9 @@ fun OneFinanceTheme(
             isAppearanceLightNavigationBars = !dark
         }
     }
-    CompositionLocalProvider(LocalFinanceColors provides if (dark) DarkFinance else LightFinance) {
-        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
+    val (shownScheme, shownFinance) = animatedColors(scheme, if (dark) DarkFinance else LightFinance)
+    CompositionLocalProvider(LocalFinanceColors provides shownFinance) {
+        MaterialTheme(colorScheme = shownScheme, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }
 
@@ -169,3 +172,56 @@ fun Color.readable(): Color {
         else -> this
     }
 }
+
+/**
+ * Cross-fades between colour schemes when the theme changes (a 400 ms blend on the standard curve),
+ * so switching light/dark, in onboarding or settings, never snaps.
+ */
+@Composable
+private fun animatedColors(target: ColorScheme, targetFinance: FinanceColors): Pair<ColorScheme, FinanceColors> {
+    var from by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(target to targetFinance) }
+    var to by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(target to targetFinance) }
+    val t = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+    val shown = if (t.value >= 1f) to else lerpScheme(from.first, to.first, t.value) to lerpFinance(from.second, to.second, t.value)
+    if (to.first != target) {
+        from = shown
+        to = target to targetFinance
+    }
+    androidx.compose.runtime.LaunchedEffect(to) {
+        if (from.first != to.first) {
+            t.snapTo(0f)
+            t.animateTo(1f, androidx.compose.animation.core.tween(400, easing = Motion.Standard))
+        }
+    }
+    return shown
+}
+
+private fun lerpFinance(a: FinanceColors, b: FinanceColors, f: Float) = FinanceColors(
+    income = lerp(a.income, b.income, f), expense = lerp(a.expense, b.expense, f), transfer = lerp(a.transfer, b.transfer, f),
+    incomeContainer = lerp(a.incomeContainer, b.incomeContainer, f), expenseContainer = lerp(a.expenseContainer, b.expenseContainer, f),
+    chartPalette = a.chartPalette.zip(b.chartPalette) { x, y -> lerp(x, y, f) },
+)
+
+private fun lerpScheme(a: ColorScheme, b: ColorScheme, f: Float): ColorScheme = b.copy(
+    primary = lerp(a.primary, b.primary, f), onPrimary = lerp(a.onPrimary, b.onPrimary, f),
+    primaryContainer = lerp(a.primaryContainer, b.primaryContainer, f), onPrimaryContainer = lerp(a.onPrimaryContainer, b.onPrimaryContainer, f),
+    inversePrimary = lerp(a.inversePrimary, b.inversePrimary, f),
+    secondary = lerp(a.secondary, b.secondary, f), onSecondary = lerp(a.onSecondary, b.onSecondary, f),
+    secondaryContainer = lerp(a.secondaryContainer, b.secondaryContainer, f), onSecondaryContainer = lerp(a.onSecondaryContainer, b.onSecondaryContainer, f),
+    tertiary = lerp(a.tertiary, b.tertiary, f), onTertiary = lerp(a.onTertiary, b.onTertiary, f),
+    tertiaryContainer = lerp(a.tertiaryContainer, b.tertiaryContainer, f), onTertiaryContainer = lerp(a.onTertiaryContainer, b.onTertiaryContainer, f),
+    background = lerp(a.background, b.background, f), onBackground = lerp(a.onBackground, b.onBackground, f),
+    surface = lerp(a.surface, b.surface, f), onSurface = lerp(a.onSurface, b.onSurface, f),
+    surfaceVariant = lerp(a.surfaceVariant, b.surfaceVariant, f), onSurfaceVariant = lerp(a.onSurfaceVariant, b.onSurfaceVariant, f),
+    surfaceTint = lerp(a.surfaceTint, b.surfaceTint, f),
+    inverseSurface = lerp(a.inverseSurface, b.inverseSurface, f), inverseOnSurface = lerp(a.inverseOnSurface, b.inverseOnSurface, f),
+    error = lerp(a.error, b.error, f), onError = lerp(a.onError, b.onError, f),
+    errorContainer = lerp(a.errorContainer, b.errorContainer, f), onErrorContainer = lerp(a.onErrorContainer, b.onErrorContainer, f),
+    outline = lerp(a.outline, b.outline, f), outlineVariant = lerp(a.outlineVariant, b.outlineVariant, f),
+    surfaceBright = lerp(a.surfaceBright, b.surfaceBright, f), surfaceDim = lerp(a.surfaceDim, b.surfaceDim, f),
+    surfaceContainer = lerp(a.surfaceContainer, b.surfaceContainer, f),
+    surfaceContainerHigh = lerp(a.surfaceContainerHigh, b.surfaceContainerHigh, f),
+    surfaceContainerHighest = lerp(a.surfaceContainerHighest, b.surfaceContainerHighest, f),
+    surfaceContainerLow = lerp(a.surfaceContainerLow, b.surfaceContainerLow, f),
+    surfaceContainerLowest = lerp(a.surfaceContainerLowest, b.surfaceContainerLowest, f),
+)

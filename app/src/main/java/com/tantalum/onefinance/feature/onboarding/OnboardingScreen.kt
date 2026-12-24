@@ -177,7 +177,7 @@ private fun SetupPage(vm: OnboardingViewModel) {
         Label(stringResource(R.string.theme))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             ThemeMode.entries.forEachIndexed { i, t ->
-                SegmentedButton(theme == t, { theme = t }, SegmentedButtonDefaults.itemShape(i, 3)) {
+                SegmentedButton(theme == t, { theme = t; vm.previewTheme(t) }, SegmentedButtonDefaults.itemShape(i, 3)) {
                     Text(stringResource(if (t == ThemeMode.SYSTEM) R.string.system_short else t.label()), maxLines = 1)
                 }
             }

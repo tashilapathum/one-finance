@@ -27,6 +27,9 @@ class OnboardingViewModel(
     private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
+    /** Applies the theme as soon as it is picked, so the setup page previews it. */
+    fun previewTheme(theme: ThemeMode) = viewModelScope.launch { settings.update { it.copy(themeMode = theme) } }
+
     fun finish(choices: SetupChoices, walletName: String, startingNote: String, defaultCategories: List<Pair<String, Int>>) = viewModelScope.launch {
         val wallet = accounts.walletId(walletName)
         categories.seedIfEmpty(defaultCategories)
