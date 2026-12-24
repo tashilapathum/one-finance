@@ -196,27 +196,27 @@ fun MainScaffold(homeTab: HomeTab) {
                 exitTransition = { NavMotion.exit(this, tabTypes) },
                 popEnterTransition = { NavMotion.popEnter(this, tabTypes) },
                 popExitTransition = { NavMotion.popExit(this, tabTypes) },
-                predictivePopEnterTransition = { edge -> NavMotion.gestureEnter(edge) },
-                predictivePopExitTransition = { edge -> NavMotion.gestureExit(edge) },
+                predictivePopEnterTransition = { NavMotion.gestureEnter() },
+                predictivePopExitTransition = { NavMotion.gestureExit() },
             ) {
-                composable<WalletRoute> { NavScreen { WalletScreen() } }
-                composable<AccountsRoute> { NavScreen { AccountsScreen() } }
-                composable<ActivityRoute> { NavScreen { ActivityScreen() } }
-                composable<InvestmentsRoute> { NavScreen { InvestmentsScreen() } }
-                composable<ToolsRoute> { NavScreen { ToolsScreen() } }
-                composable<AccountDetailRoute> { NavScreen { AccountDetailScreen(it.toRoute<AccountDetailRoute>().id) } }
-                composable<InvestmentDetailRoute> { NavScreen { InvestmentDetailScreen(it.toRoute<InvestmentDetailRoute>().id) } }
-                composable<ReportsRoute> { NavScreen { ReportsScreen() } }
-                composable<CategoriesRoute> { NavScreen { CategoriesScreen() } }
-                composable<QuickListRoute> { NavScreen { QuickListScreen() } }
-                composable<SettingsRoute> { NavScreen { SettingsScreen() } }
-                composable<ProRoute> { NavScreen { ProScreen() } }
-                composable<AboutRoute> { NavScreen { AboutScreen() } }
-                composable<LicensesRoute> { NavScreen { LicensesScreen() } }
-                composable<BillsRoute> { NavScreen { BillsScreen() } }
-                composable<CartRoute> { NavScreen { CartScreen() } }
-                composable<LoansRoute> { NavScreen { LoansScreen() } }
-                composable<CalculatorRoute> { NavScreen { CalculatorScreen() } }
+                composable<WalletRoute> { WalletScreen() }
+                composable<AccountsRoute> { AccountsScreen() }
+                composable<ActivityRoute> { ActivityScreen() }
+                composable<InvestmentsRoute> { InvestmentsScreen() }
+                composable<ToolsRoute> { ToolsScreen() }
+                composable<AccountDetailRoute> { AccountDetailScreen(it.toRoute<AccountDetailRoute>().id) }
+                composable<InvestmentDetailRoute> { InvestmentDetailScreen(it.toRoute<InvestmentDetailRoute>().id) }
+                composable<ReportsRoute> { ReportsScreen() }
+                composable<CategoriesRoute> { CategoriesScreen() }
+                composable<QuickListRoute> { QuickListScreen() }
+                composable<SettingsRoute> { SettingsScreen() }
+                composable<ProRoute> { ProScreen() }
+                composable<AboutRoute> { AboutScreen() }
+                composable<LicensesRoute> { LicensesScreen() }
+                composable<BillsRoute> { BillsScreen() }
+                composable<CartRoute> { CartScreen() }
+                composable<LoansRoute> { LoansScreen() }
+                composable<CalculatorRoute> { CalculatorScreen() }
             }
         }
         }
