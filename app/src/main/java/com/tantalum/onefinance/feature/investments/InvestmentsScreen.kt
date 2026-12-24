@@ -1,5 +1,7 @@
 package com.tantalum.onefinance.feature.investments
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +57,7 @@ import com.tantalum.onefinance.core.designsystem.AppCard
 import com.tantalum.onefinance.core.designsystem.EmptyState
 import com.tantalum.onefinance.core.designsystem.FinanceTheme
 import com.tantalum.onefinance.core.designsystem.LocalMoneyFormatter
+import com.tantalum.onefinance.core.designsystem.Motion
 import com.tantalum.onefinance.core.designsystem.PrimaryFab
 import com.tantalum.onefinance.core.designsystem.Spacing
 import com.tantalum.onefinance.core.designsystem.enterOnce
@@ -85,8 +90,16 @@ fun InvestmentsScreen(vm: InvestmentsViewModel = koinViewModel()) {
                 onClick = { if (state.canAdd) adding = true else nav.open(ProRoute) })
         },
     ) { padding ->
+        val list = rememberLazyListState()
+        // The filter row pins under the top bar; once pinned it takes the bar's scrolled colour so the two read as one.
+        val pinned by remember { derivedStateOf { list.firstVisibleItemIndex >= 1 } }
+        val pinnedColor by animateColorAsState(
+            if (pinned) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background,
+            Motion.standard(), label = "filters-bg")
         LazyColumn(
-            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 120.dp),
+            state = list,
+            modifier = Modifier.padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (state.items.isNotEmpty() || state.tag != null) {
@@ -107,8 +120,9 @@ fun InvestmentsScreen(vm: InvestmentsViewModel = koinViewModel()) {
                         }
                     }
                 }
-                item(key = "sort") {
-                    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.gutter), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                stickyHeader(key = "sort") {
+                    LazyRow(Modifier.fillMaxWidth().background(pinnedColor).padding(vertical = Spacing.xs),
+                        contentPadding = PaddingValues(horizontal = Spacing.gutter), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         items(InvestmentSort.entries) { s ->
                             FilterChip(state.sort == s, { vm.setSort(s) }, { Text(stringResource(s.label())) })
                         }
