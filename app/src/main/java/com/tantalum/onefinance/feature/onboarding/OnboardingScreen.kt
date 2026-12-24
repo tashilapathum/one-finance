@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -152,7 +153,7 @@ private fun SetupPage(vm: OnboardingViewModel) {
             walletName, startNote, defaults)
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = Spacing.gutter),
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineLarge)
         Text(stringResource(R.string.setup_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -165,14 +166,16 @@ private fun SetupPage(vm: OnboardingViewModel) {
 
         Label(stringResource(R.string.currency))
         CurrencyChips(currency) { currency = it }
-        OutlinedTextField(currency, { currency = it.take(6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.currency_symbol)) })
+        OutlinedTextField(currency, { currency = it.take(6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.currency_symbol)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
 
         OutlinedTextField(balance, { balance = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(stringResource(R.string.cash_in_wallet)) }, supportingText = { Text(stringResource(R.string.cash_in_wallet_help)) },
-            prefix = { Text(currency) }, textStyle = AmountStyles.row, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            prefix = { Text(currency) }, textStyle = AmountStyles.row,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next))
         OutlinedTextField(budget, { budget = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(stringResource(R.string.monthly_budget_optional)) }, prefix = { Text(currency) }, textStyle = AmountStyles.row,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done))
 
         Label(stringResource(R.string.theme))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
