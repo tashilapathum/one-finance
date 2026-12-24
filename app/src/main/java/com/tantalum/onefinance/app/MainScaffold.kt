@@ -99,13 +99,22 @@ object SnackbarHolder { val host = SnackbarHostState() }
 fun appSnackbarHost(): SnackbarHostState = SnackbarHolder.host
 
 /** Navigation callbacks shared by every screen. */
-class AppNavigator(private val nav: NavHostController) {
+class AppNavigator(
+    private val nav: NavHostController,
+    private val launchTitle: androidx.compose.runtime.MutableState<Boolean> = androidx.compose.runtime.mutableStateOf(true),
+) {
+    /** True from launch until the user first switches tabs: tab top bars show the app name meanwhile. */
+    val showAppName: Boolean get() = launchTitle.value
+
     fun open(route: Any) = nav.navigate(route) { launchSingleTop = true }
     fun back() = nav.popBackStack()
-    fun tab(route: Any) = nav.navigate(route) {
-        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+    fun tab(route: Any) {
+        if (nav.currentDestination?.hasRoute(route::class) != true) launchTitle.value = false
+        nav.navigate(route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
     }
 }
 
@@ -124,7 +133,8 @@ private val tabTypes = tabs.map { it.type }
 @Composable
 fun MainScaffold(homeTab: HomeTab) {
     val nav = rememberNavController()
-    val navigator = remember(nav) { AppNavigator(nav) }
+    val launchTitle = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val navigator = remember(nav) { AppNavigator(nav, launchTitle) }
     val snackbar = SnackbarHolder.host
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination

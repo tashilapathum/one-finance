@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.common
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.tantalum.onefinance.R
 import com.tantalum.onefinance.app.LocalNavigator
+import com.tantalum.onefinance.core.designsystem.Motion
 import com.tantalum.onefinance.navigation.SettingsRoute
 
 /** Top bar for the five tab roots: title + screen actions + Settings. */
@@ -25,7 +27,13 @@ import com.tantalum.onefinance.navigation.SettingsRoute
 fun TabTopBar(title: String, scroll: TopAppBarScrollBehavior? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val nav = LocalNavigator.current
     TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = {
+            // App name on launch; the screen name from the first tab switch on.
+            val shown = if (nav.showAppName) stringResource(R.string.app_name) else title
+            AnimatedContent(shown, label = "tab-title", transitionSpec = { Motion.fadeThrough() }) {
+                Text(it, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        },
         actions = {
             actions()
             IconButton(onClick = { nav.open(SettingsRoute) }) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings)) }
