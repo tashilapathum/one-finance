@@ -123,6 +123,24 @@ class LegacyMapperTest {
         assertFalse(PinHasher.verify("0000", s.pinHash!!, s.pinSalt!!))
         assertEquals("en", plan.languageTag)
     }
+
+    /** 1.x set MyWalletPro for every user on launch; only one_finance_pro meant a purchase. */
+    @Test fun onlyThePurchaseFlagGrantsPro() {
+        assertFalse(proWithout("one_finance_pro"))
+        assertTrue(proWithout("MyWalletPro"))
+    }
+
+    private fun proWithout(flag: String): Boolean {
+        val tmp = Files.createTempDirectory("legacy-pro").toFile()
+        Fixtures.copyTo("seeded", File(tmp, "databases"), File(tmp, "shared_prefs"))
+        val prefs = File(tmp, "shared_prefs/myPref.xml")
+        val lines = prefs.readLines()
+        val kept = lines.filterNot { "name=\"$flag\"" in it }
+        assertEquals(lines.size - 1, kept.size)
+        prefs.writeText(kept.joinToString("\n"))
+        val snapshot = LegacyReader(File(tmp, "databases"), prefs).read()
+        return LegacyMapper(labels, Locale.US).map(snapshot).settings(AppSettings()).proCached
+    }
 }
 
 /** Same data, Sinhala UI, light theme, no PIN, comma-decimal prefs (written by 1.x in a comma locale). */

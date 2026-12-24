@@ -280,7 +280,8 @@ class LegacyMapper(
                 pinSalt = pinHash?.salt,
                 onboardingDone = true,
                 lastWhatsNewVersion = 0,
-                proCached = current.proCached || prefs.prefBool("one_finance_pro") || prefs.prefBool("MyWalletPro"),
+                // Not MyWalletPro: 1.x set that for everyone on launch.
+                proCached = current.proCached || prefs.prefBool("one_finance_pro"),
                 legacyMigration = LegacyMigrationState.DONE,
                 quickListHintDismissed = prefs.prefBool("quick_list_helper_dismissed"),
                 dailyReminder = prefs.prefBool("isNotificationSet"),
