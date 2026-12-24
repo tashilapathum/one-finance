@@ -35,6 +35,7 @@ import com.tantalum.onefinance.feature.entry.TransactionEditorViewModel
 import com.tantalum.onefinance.feature.investments.InvestmentDetailViewModel
 import com.tantalum.onefinance.feature.investments.InvestmentsViewModel
 import com.tantalum.onefinance.feature.onboarding.OnboardingViewModel
+import com.tantalum.onefinance.feature.onboarding.WelcomeBackViewModel
 import com.tantalum.onefinance.feature.pro.ProViewModel
 import com.tantalum.onefinance.feature.quicklist.QuickListViewModel
 import com.tantalum.onefinance.feature.reports.ReportsViewModel
@@ -86,6 +87,7 @@ val viewModelModule = module {
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ProViewModel)
     viewModelOf(::OnboardingViewModel)
+    viewModelOf(::WelcomeBackViewModel)
     viewModel { (request: EntryRequest) -> TransactionEditorViewModel(request, get(), get(), get(), get()) }
 }
 

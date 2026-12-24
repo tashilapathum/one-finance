@@ -16,4 +16,16 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <plurals name="stat_entries">
+        <item quantity="one">entry</item>
+        <item quantity="other">entries</item>
+    </plurals>
+    <plurals name="stat_accounts">
+        <item quantity="one">account</item>
+        <item quantity="other">accounts</item>
+    </plurals>
+    <plurals name="stat_categories">
+        <item quantity="one">category</item>
+        <item quantity="other">categories</item>
+    </plurals>
 </resources>

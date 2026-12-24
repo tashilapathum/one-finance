@@ -69,13 +69,14 @@ import com.tantalum.onefinance.data.prefs.SettingsRepository
 import com.tantalum.onefinance.feature.lock.LockScreen
 import com.tantalum.onefinance.feature.onboarding.OnboardingScreen
 import com.tantalum.onefinance.feature.onboarding.OnboardingViewModel
+import com.tantalum.onefinance.feature.onboarding.WelcomeBackScreen
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-private enum class Gate { LOADING, MIGRATING, FAILED, ONBOARDING, LOCKED, MAIN }
+private enum class Gate { LOADING, MIGRATING, FAILED, ONBOARDING, LOCKED, WELCOME_BACK, MAIN }
 
 @Composable
 fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
@@ -94,6 +95,8 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
                 StartupState.Ready -> when {
                     !s.onboardingDone -> Gate.ONBOARDING
                     s.pinEnabled && !unlocked -> Gate.LOCKED
+                    // Upgraded from 1.x and not yet shown what changed (new installs set this in onboarding).
+                    s.lastWhatsNewVersion < OnboardingViewModel.WHATS_NEW_VERSION -> Gate.WELCOME_BACK
                     else -> Gate.MAIN
                 }
             }
@@ -104,7 +107,8 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
                     Gate.FAILED -> MigrationFailedScreen((startup as? StartupState.MigrationFailed)?.message.orEmpty(), vm::start, vm::latestBackup)
                     Gate.ONBOARDING -> OnboardingScreen()
                     Gate.LOCKED -> LockScreen(s.pinHash!!, s.pinSalt!!, s.biometricUnlock, vm::unlock)
-                    Gate.MAIN -> Main(s.homeTab, s.confirmExit, s.lastWhatsNewVersion, onExit, vm)
+                    Gate.WELCOME_BACK -> WelcomeBackScreen()
+                    Gate.MAIN -> Main(s.homeTab, s.confirmExit, onExit, vm)
                 }
             }
         }
@@ -112,10 +116,8 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
 }
 
 @Composable
-private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExit: Boolean, whatsNewSeen: Int, onExit: () -> Unit, vm: RootViewModel) {
+private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExit: Boolean, onExit: () -> Unit, vm: RootViewModel) {
     val undoBus: UndoBus = koinInject()
-    val settings: SettingsRepository = koinInject()
-    val scope = rememberCoroutineScope()
     var askExit by remember { mutableStateOf(false) }
     val pending by vm.pendingEntry.collectAsStateWithLifecycle()
     Box {
@@ -124,9 +126,6 @@ private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExi
     }
     pending?.let { kind ->
         com.tantalum.onefinance.feature.entry.TransactionSheet(com.tantalum.onefinance.feature.entry.EntryRequest(kind)) { vm.consumeEntry() }
-    }
-    if (whatsNewSeen < OnboardingViewModel.WHATS_NEW_VERSION) {
-        WhatsNewSheet { scope.launch { settings.update { it.copy(lastWhatsNewVersion = OnboardingViewModel.WHATS_NEW_VERSION) } } }
     }
     if (confirmExit) BackHandler(enabled = !askExit) { askExit = true }
     if (askExit) AlertDialog(
@@ -203,30 +202,3 @@ private fun shareBackup(context: android.content.Context, dir: File?, message: S
     context.startActivity(Intent.createChooser(intent, null))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WhatsNewSheet(onDone: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDone, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(horizontal = Spacing.gutter).navigationBarsPadding().padding(bottom = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-            Text(stringResource(R.string.whats_new_title), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.whats_new_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            New(Icons.Rounded.Palette, R.string.wn_design, R.string.wn_design_body)
-            New(Icons.Rounded.Undo, R.string.wn_undo, R.string.wn_undo_body)
-            New(Icons.Rounded.Backup, R.string.wn_backup, R.string.wn_backup_body)
-            New(Icons.Rounded.Fingerprint, R.string.wn_bio, R.string.wn_bio_body)
-            Button(onDone, Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.got_it)) }
-        }
-    }
-}
-
-@Composable
-private fun New(icon: ImageVector, title: Int, body: Int) {
-    Row(verticalAlignment = Alignment.Top) {
-        IconBadge(icon, MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(Spacing.lg))
-        Column(Modifier.fillMaxWidth()) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.ShoppingCart
@@ -238,5 +239,39 @@ private fun Glow(color: Color, size: Dp, shift: Float) {
     Canvas(Modifier.fillMaxWidth().height(size * 1.6f).graphicsLayer { translationX = -shift * 60f }) {
         drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(color.copy(alpha = 0.18f), Color.Transparent),
             center = center, radius = size.toPx()), radius = size.toPx())
+    }
+}
+
+/**
+ * Welcome back (upgrading users): their own numbers landing safely. A check badge pops in first,
+ * then one tile per carried-over count, each on its own parallax depth, all floating gently.
+ */
+@Composable
+fun CarriedOverScene(active: Boolean, shift: Float, stats: List<Pair<String, String>>) {
+    val a = rememberEntrance(active, 1 + stats.size)
+    val float = ambientFloat()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Glow(FinanceTheme.colors.income, 220.dp, shift)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            Box(Modifier.pop(a[0].value, shift, 0.1f).graphicsLayer { translationY += float * 6f }) {
+                com.tantalum.onefinance.core.designsystem.IconBadge(
+                    Icons.Rounded.Check, FinanceTheme.colors.income, size = 88.dp,
+                    container = FinanceTheme.colors.incomeContainer,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                stats.forEachIndexed { i, (value, label) ->
+                    Surface(
+                        shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+                        modifier = Modifier.pop(a[i + 1].value, shift, 0.25f + 0.15f * i).graphicsLayer { translationY += float * (3f + i * 2f) },
+                    ) {
+                        Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(value, style = AmountStyles.row)
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
     }
 }

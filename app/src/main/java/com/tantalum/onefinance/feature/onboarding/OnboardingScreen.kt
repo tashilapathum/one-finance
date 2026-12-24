@@ -121,7 +121,7 @@ fun OnboardingScreen(vm: OnboardingViewModel = koinViewModel()) {
 
 /** Active dot stretches into a pill; neighbours shrink (indicator morph). */
 @Composable
-private fun Indicator(count: Int, current: Int, modifier: Modifier) {
+internal fun Indicator(count: Int, current: Int, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(count) { i ->
             val w by animateDpAsState(if (i == current) 24.dp else 8.dp, Motion.pressSpring(), label = "w")
