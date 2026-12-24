@@ -1,14 +1,6 @@
 package com.tantalum.onefinance.app
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -164,7 +156,13 @@ fun MainScaffold(homeTab: HomeTab) {
             snackbarHost = { SnackbarHost(snackbar) },
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (onTab && !wide) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = onTab && !wide,
+                    enter = androidx.compose.animation.expandVertically(Motion.enter(Motion.STANDARD), expandFrom = androidx.compose.ui.Alignment.Top) +
+                        androidx.compose.animation.fadeIn(Motion.enter(Motion.STANDARD)),
+                    exit = androidx.compose.animation.shrinkVertically(Motion.exit(200), shrinkTowards = androidx.compose.ui.Alignment.Top) +
+                        androidx.compose.animation.fadeOut(Motion.exit(Motion.QUICK)),
+                ) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         tabs.forEach { tab ->
                             val selected = destination?.hierarchy?.any { it.hasRoute(tab.type) } == true
@@ -184,55 +182,34 @@ fun MainScaffold(homeTab: HomeTab) {
                 navController = nav,
                 startDestination = homeTab.route(),
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-                enterTransition = { enterFor(this) },
-                exitTransition = { exitFor(this) },
-                popEnterTransition = { popEnterFor(this) },
-                popExitTransition = { popExitFor(this) },
+                enterTransition = { NavMotion.enter(this, tabTypes) },
+                exitTransition = { NavMotion.exit(this, tabTypes) },
+                popEnterTransition = { NavMotion.popEnter(this, tabTypes) },
+                popExitTransition = { NavMotion.popExit(this, tabTypes) },
+                predictivePopEnterTransition = { edge -> NavMotion.gestureEnter(edge) },
+                predictivePopExitTransition = { edge -> NavMotion.gestureExit(edge) },
             ) {
-                composable<WalletRoute> { WalletScreen() }
-                composable<AccountsRoute> { AccountsScreen() }
-                composable<ActivityRoute> { ActivityScreen() }
-                composable<InvestmentsRoute> { InvestmentsScreen() }
-                composable<ToolsRoute> { ToolsScreen() }
-                composable<AccountDetailRoute> { AccountDetailScreen(it.toRoute<AccountDetailRoute>().id) }
-                composable<InvestmentDetailRoute> { InvestmentDetailScreen(it.toRoute<InvestmentDetailRoute>().id) }
-                composable<ReportsRoute> { ReportsScreen() }
-                composable<CategoriesRoute> { CategoriesScreen() }
-                composable<QuickListRoute> { QuickListScreen() }
-                composable<SettingsRoute> { SettingsScreen() }
-                composable<ProRoute> { ProScreen() }
-                composable<AboutRoute> { AboutScreen() }
-                composable<LicensesRoute> { LicensesScreen() }
-                composable<BillsRoute> { BillsScreen() }
-                composable<CartRoute> { CartScreen() }
-                composable<LoansRoute> { LoansScreen() }
-                composable<CalculatorRoute> { CalculatorScreen() }
+                composable<WalletRoute> { NavScreen { WalletScreen() } }
+                composable<AccountsRoute> { NavScreen { AccountsScreen() } }
+                composable<ActivityRoute> { NavScreen { ActivityScreen() } }
+                composable<InvestmentsRoute> { NavScreen { InvestmentsScreen() } }
+                composable<ToolsRoute> { NavScreen { ToolsScreen() } }
+                composable<AccountDetailRoute> { NavScreen { AccountDetailScreen(it.toRoute<AccountDetailRoute>().id) } }
+                composable<InvestmentDetailRoute> { NavScreen { InvestmentDetailScreen(it.toRoute<InvestmentDetailRoute>().id) } }
+                composable<ReportsRoute> { NavScreen { ReportsScreen() } }
+                composable<CategoriesRoute> { NavScreen { CategoriesScreen() } }
+                composable<QuickListRoute> { NavScreen { QuickListScreen() } }
+                composable<SettingsRoute> { NavScreen { SettingsScreen() } }
+                composable<ProRoute> { NavScreen { ProScreen() } }
+                composable<AboutRoute> { NavScreen { AboutScreen() } }
+                composable<LicensesRoute> { NavScreen { LicensesScreen() } }
+                composable<BillsRoute> { NavScreen { BillsScreen() } }
+                composable<CartRoute> { NavScreen { CartScreen() } }
+                composable<LoansRoute> { NavScreen { LoansScreen() } }
+                composable<CalculatorRoute> { NavScreen { CalculatorScreen() } }
             }
         }
         }
     }
 }
-
-/* Tab ↔ tab: fade-through. Push/pop: shared-axis X (24dp slide + fade). */
-private fun isTabSwitch(scope: AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>): Boolean {
-    val from = scope.initialState.destination
-    val to = scope.targetState.destination
-    return tabTypes.any { from.hasRoute(it) } && tabTypes.any { to.hasRoute(it) }
-}
-
-private fun enterFor(s: AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>): EnterTransition =
-    if (isTabSwitch(s)) fadeIn(Motion.enter(Motion.STANDARD, 60)) + scaleIn(Motion.enter(Motion.STANDARD, 60), initialScale = 0.98f)
-    else slideInHorizontally(Motion.enter(Motion.STANDARD)) { (it * 0.08f).toInt() } + fadeIn(Motion.enter(Motion.STANDARD))
-
-private fun exitFor(s: AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>): ExitTransition =
-    if (isTabSwitch(s)) fadeOut(Motion.exit(90))
-    else slideOutHorizontally(Motion.exit(Motion.STANDARD)) { -(it * 0.04f).toInt() } + fadeOut(Motion.exit(Motion.QUICK))
-
-private fun popEnterFor(s: AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>): EnterTransition =
-    if (isTabSwitch(s)) enterFor(s)
-    else slideInHorizontally(Motion.enter(Motion.STANDARD)) { -(it * 0.04f).toInt() } + fadeIn(Motion.enter(Motion.STANDARD))
-
-private fun popExitFor(s: AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>): ExitTransition =
-    if (isTabSwitch(s)) exitFor(s)
-    else slideOutHorizontally(Motion.exit(Motion.STANDARD)) { (it * 0.08f).toInt() } + fadeOut(Motion.exit(Motion.QUICK))
 
