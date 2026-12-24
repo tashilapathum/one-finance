@@ -2,6 +2,7 @@ package com.tantalum.onefinance.feature
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
@@ -17,7 +18,10 @@ import com.tantalum.onefinance.feature.entry.EntryKind
 import com.tantalum.onefinance.feature.entry.EntryRequest
 import com.tantalum.onefinance.feature.entry.TransactionEditorViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -36,15 +40,21 @@ class TransactionEditorViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var db: AppDatabase
     private lateinit var settings: SettingsRepository
+    private val models = mutableListOf<TransactionEditorViewModel>()
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         settings = SettingsRepository(PreferenceDataStoreFactory.create { File(context.filesDir, "e-${System.nanoTime()}.preferences_pb") })
     }
-    @After fun tearDown() { db.close(); Dispatchers.resetMain() }
+    @After fun tearDown() {
+        // The view models keep observing the database, so stop them before closing it.
+        runBlocking { models.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        db.close()
+        Dispatchers.resetMain()
+    }
 
-    private fun vm(request: EntryRequest) = TransactionEditorViewModel(request, AccountRepository(db), CategoryRepository(db), TransactionRepository(db), settings)
+    private fun vm(request: EntryRequest) = TransactionEditorViewModel(request, AccountRepository(db), CategoryRepository(db), TransactionRepository(db), settings).also { models += it }
 
     @Test fun refusesSpendingMoreThanTheWalletUnlessAllowed() = runTest {
         val wallet = AccountRepository(db).walletId()
