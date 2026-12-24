@@ -102,5 +102,3 @@ The mapping is unit-tested against data captured from a real 1.2.0 install
 ./gradlew connectedDebugAndroidTest
 ./gradlew assembleQa             # release code (R8) under the debug package, for device smoke tests
 ```
-
-The refactor plan, decision log and QA report are in [`docs/`](docs).
