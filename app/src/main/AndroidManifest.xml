@@ -2,70 +2,74 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="com.android.vending.BILLING" />
 
     <application
+        android:name=".OneFinanceApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/AppThemeDark"
-        tools:ignore="GoogleAppIndexingWarning">
-        <activity
-            android:name=".categories.CategoriesActivity"
-            android:parentActivityName=".MainActivity"
-            android:label="@string/categories" />
-        <activity android:name=".EnterPINActivity" />
-        <activity android:name=".Insights" />
-        <activity
-            android:name=".AboutActivity"
-            android:parentActivityName=".MainActivity"
-            android:label="@string/about"/>
-        <activity
-            android:name=".accounts.AccountManager"
-            android:label="Account Manager"
-            android:parentActivityName=".MainActivity" />
-        <activity
-            android:name=".pro.UpgradeToProActivity"
-            android:label="@string/upgrade_to_pro"
-            android:parentActivityName=".MainActivity" />
-        <activity
-            android:name=".accounts.AccountDetails"
-            android:label="@string/account_details"
-            android:parentActivityName=".MainActivity" />
-        <activity
-            android:name=".accounts.NewAccount"
-            android:label="@string/new_account"
-            android:parentActivityName=".MainActivity" />
-        <activity android:name=".InitialSetupActivity" />
-        <activity
-            android:name=".reports.ReportsActivity"
-            android:label="@string/reports"
-            android:parentActivityName=".MainActivity" />
-        <activity
-            android:name=".quicklist.QuickListActivity"
-            android:label="@string/settings_quick_list"
-            android:parentActivityName=".MainActivity" />
-        <activity
-            android:name=".settings.SettingsActivity"
-            android:label="@string/settings"
-            android:parentActivityName=".MainActivity" />
+        android:theme="@style/Theme.OneFinance.Splash"
+        tools:targetApi="36">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:hardwareAccelerated="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <receiver android:name=".AlertReceiver" />
-    </application>
+        <receiver
+            android:name=".widget.BalanceWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/balance_widget_info" />
+        </receiver>
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+    </application>
 </manifest>

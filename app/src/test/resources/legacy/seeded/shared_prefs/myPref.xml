@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="tempPin">1357</string>
+    <int name="reports_day" value="0" />
+    <string name="monthlyBudget">60000</string>
+    <string name="language">English</string>
+    <boolean name="haveAccounts" value="true" />
+    <boolean name="modifiedSettings" value="true" />
+    <boolean name="insWalletShown" value="true" />
+    <boolean name="MyWalletPro" value="true" />
+    <int name="reports_year" value="0" />
+    <boolean name="pinEnabled" value="true" />
+    <string name="cartTotal">1771.0</string>
+    <boolean name="alreadyDidInitSetup" value="true" />
+    <boolean name="whatsNewShownVersion 1.2.0" value="true" />
+    <int name="reports_month" value="0" />
+    <string name="balance">83570.01</string>
+    <int name="reports_week" value="0" />
+    <string name="theme">dark</string>
+    <string name="currency">Rs.</string>
+    <string name="categories">Food###2001264486~~~Transport###2000531478~~~Clothes###2001268263~~~Education###2000477160~~~Other###2010042788~~~Health###2004870814~~~</string>
+    <boolean name="quickItemsChanged" value="true" />
+    <int name="actionCount" value="10" />
+    <boolean name="reqOpenBank" value="false" />
+    <boolean name="haveInvestments" value="true" />
+    <boolean name="isNotificationSet" value="true" />
+    <string name="homeScreen">Transactions</string>
+    <boolean name="one_finance_pro" value="true" />
+    <string name="userPin">1357</string>
+    <boolean name="exit" value="false" />
+    <boolean name="chooseAccFromWallet" value="false" />
+    <boolean name="transferFromBank" value="false" />
+</map>
