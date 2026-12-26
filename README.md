@@ -3,7 +3,7 @@
 [![Get it on Google Play](https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg)](https://play.google.com/store/apps/details?id=com.tantalum.onefinance)
 
 **One Finance** is a personal ledger for the cash in your wallet and the money in your accounts.
-Logging an entry takes two taps, everything stays on your phone, and the app is available in
+Logging an entry takes two taps, your financial records stay on your phone, and the app is available in
 English and Sinhala.
 
 | Wallet | Accounts | Activity |
@@ -72,12 +72,13 @@ Android. It keeps the data of everyone upgrading.
 | Navigation | Navigation Compose with type-safe routes |
 | Background | WorkManager (reminders), Glance (widget) |
 | Billing | Google Play Billing 9 (one-time Pro unlock) |
+| Ads | AdMob (Next-Gen SDK) with UMP consent; none for Pro users or in the first 7 days |
 | Build | AGP 9.5, Kotlin 2.5, KSP, version catalog |
 
 ```
 app/src/main/java/com/tantalum/onefinance/
 ├── core/         money (Money, parser, formatter), time, security, designsystem
-├── data/         db (entities, DAOs), prefs, repository, legacy (1.x importer), backup, billing
+├── data/         db (entities, DAOs), prefs, repository, legacy (1.x importer), backup, billing, ads
 ├── domain/       models and period summaries
 ├── feature/      one package per screen: wallet, activity, accounts, investments, tools, reports, …
 ├── navigation/   routes

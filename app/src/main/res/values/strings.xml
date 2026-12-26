@@ -247,7 +247,7 @@
     <string name="something_went_wrong">Something went wrong.</string>
     <string name="restored">Backup restored</string>
     <string name="get_pro">Get One Finance Pro</string>
-    <string name="get_pro_short">More accounts, investments and quick items. One payment, yours for good.</string>
+    <string name="get_pro_short">No ads, plus more accounts, investments and quick items. One payment, yours for good.</string>
     <string name="money">Money</string>
     <string name="currency">Currency</string>
     <string name="none">None</string>
@@ -298,7 +298,12 @@
     <string name="pro_title">Support One Finance</string>
     <string name="pro_body">A one-time purchase unlocks everything below and supports a small, independent app.</string>
     <string name="pro_owned_title">You have Pro</string>
-    <string name="pro_owned_body">Thank you for supporting One Finance. Everything is unlocked.</string>
+    <string name="pro_owned_body">Thank you for supporting One Finance. Everything is unlocked, with no ads.</string>
+    <string name="ad_label">Ad</string>
+    <string name="ad_privacy">Ad privacy choices</string>
+    <string name="ad_privacy_sub">Change what you agreed to for ads</string>
+    <string name="perk_no_ads">No ads</string>
+    <string name="perk_no_ads_body">Every ad in the app disappears straight away.</string>
     <string name="perk_accounts">Unlimited bank accounts</string>
     <string name="perk_accounts_body">The free version keeps %1$d bank account next to your wallet.</string>
     <string name="perk_investments">Unlimited investments</string>
@@ -311,7 +316,7 @@
     <string name="restore_purchase">Restore purchase</string>
     <string name="pro_footnote">Bought Pro on another phone or in an older version? It’s restored automatically when you sign in with the same Google account.</string>
     <string name="version_x">Version %1$s</string>
-    <string name="about_body">A personal ledger for the cash in your wallet and the money in your accounts. Everything stays on your phone.</string>
+    <string name="about_body">A personal ledger for the cash in your wallet and the money in your accounts. Your financial records stay on your phone.</string>
     <string name="rate_app">Rate on Google Play</string>
     <string name="source_code">Source code on GitHub</string>
     <string name="report_problem">Report a problem</string>

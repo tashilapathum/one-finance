@@ -15,6 +15,8 @@ serialization = "1.13.0"
 koin = "4.2.2"
 work = "2.12.0"
 billing = "9.2.1"
+adsMobile = "1.7.0"
+ump = "4.0.0"
 firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
@@ -63,6 +65,8 @@ koin-test = { module = "io.insert-koin:koin-test-junit4" }
 work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 billing = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+ads-mobile = { module = "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk", version.ref = "adsMobile" }
+ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }

@@ -76,6 +76,8 @@ object Spacing {
     val xl = 20.dp
     val xxl = 28.dp
     val gutter = 20.dp
+    /** Clear space between an ad and anything tappable. */
+    val adGap = 24.dp
 }
 
 @Composable

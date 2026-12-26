@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
+import com.tantalum.onefinance.data.ads.AdsManager
 
 sealed interface StartupState {
     data object Loading : StartupState
@@ -26,6 +27,7 @@ class RootViewModel(
     private val settingsRepository: SettingsRepository,
     private val importer: LegacyImporter,
     pro: ProRepository,
+    private val ads: AdsManager,
     private val reminders: com.tantalum.onefinance.notifications.ReminderScheduler,
 ) : ViewModel() {
 
@@ -57,6 +59,7 @@ class RootViewModel(
             }
             // (Re)schedule reminders on every start: covers fresh imports and app updates.
             settingsRepository.current().takeIf { it.onboardingDone }?.let { reminders.apply(it.dailyReminder, it.reminderMinuteOfDay, it.billReminders) }
+            ads.recordFirstLaunch()
             _startup.value = StartupState.Ready
         }
     }

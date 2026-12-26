@@ -66,6 +66,13 @@ import com.tantalum.onefinance.feature.entry.EntryRequest
 import com.tantalum.onefinance.feature.entry.TransactionSheet
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
+import com.tantalum.onefinance.data.ads.AdPlacement
+import com.tantalum.onefinance.feature.ads.NativeAdCard
+import com.tantalum.onefinance.feature.ads.rememberNativeAd
+import com.tantalum.onefinance.data.ads.AdsPolicy
+import com.tantalum.onefinance.feature.ads.rememberEntersOffScreen
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +83,16 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
     val deleted = stringResource(R.string.entry_deleted)
     val undo = stringResource(R.string.undo)
 
+    val list = rememberLazyListState()
+    val ad = rememberNativeAd(AdPlacement.ACTIVITY)
+    val showTotals = state.filters.type != TypeFilter.TRANSFER && (state.totalIn.isPositive || state.totalOut.isPositive)
+    val adAfter = AdsPolicy.ACTIVITY_AFTER_DAY_GROUPS
+    val adAllowed = AdsPolicy.activityCardAllowed(state.sections.size, state.sections.sumOf { it.items.size },
+        narrowed = state.filters.active || state.filters.query.isNotBlank())
+    // Search field, type chips, totals, then the day groups (a header plus its rows) above the ad.
+    val adIndex = if (adAllowed) 2 + (if (showTotals) 1 else 0) + state.sections.take(adAfter).sumOf { it.items.size + 1 } else null
+    val showAd = rememberEntersOffScreen(ad, list, adIndex)
+
     AppScaffold(
         topBar = {
             TabTopBar(stringResource(R.string.tab_activity)) {
@@ -85,7 +102,7 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
             }
         },
     ) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp)) {
+        LazyColumn(state = list, contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp)) {
             item(key = "search") {
                 SearchField(state.filters.query, vm::setQuery, Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.sm))
             }
@@ -96,7 +113,7 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
                     }
                 }
             }
-            if (state.filters.type != TypeFilter.TRANSFER && (state.totalIn.isPositive || state.totalOut.isPositive)) {
+            if (showTotals) {
                 item(key = "totals") {
                     Row(Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.md)) {
                         Text(stringResource(R.string.income) + "  ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,7 +134,8 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
                 }
             }
 
-            state.sections.forEach { section ->
+            state.sections.forEachIndexed { index, section ->
+                if (index == adAfter && showAd && ad != null) item(key = "ad") { ActivityAd(ad) }
                 item(key = "d" + section.date) { DayHeader(section.date, section.net) }
                 items(section.items, key = { it.id }) { tx ->
                     SwipeRow(tx, onDelete = { vm.delete(tx, deleted, undo) }, modifier = Modifier.animateItem()) {
@@ -125,6 +143,7 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
                     }
                 }
             }
+            if (state.sections.size == adAfter && showAd && ad != null) item(key = "ad") { ActivityAd(ad) }
             items(state.flat, key = { "f" + it.id }) { tx ->
                 SwipeRow(tx, onDelete = { vm.delete(tx, deleted, undo) }, modifier = Modifier.animateItem()) {
                     TransactionListItem(tx, showDate = true, onClick = { entry = EntryRequest(edit = tx) })
@@ -135,6 +154,11 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
 
     entry?.let { TransactionSheet(it) { entry = null } }
     if (filtersOpen) FiltersSheet(state, vm) { filtersOpen = false }
+}
+
+@Composable
+private fun ActivityAd(ad: NativeAd) {
+    NativeAdCard(ad, Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.adGap))
 }
 
 @Composable

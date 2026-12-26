@@ -56,6 +56,13 @@ import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import com.tantalum.onefinance.data.ads.AdPlacement
+import com.tantalum.onefinance.data.ads.AdsGateway
+import com.tantalum.onefinance.data.ads.AdsManager
+import com.tantalum.onefinance.data.ads.GoogleAdsGateway
+import com.tantalum.onefinance.data.ads.InterstitialController
+import com.tantalum.onefinance.data.ads.NativeAdStore
+import kotlin.time.Duration.Companion.days
 
 /** App-lifetime singletons that aren't data sources. */
 val appModule = module {
@@ -65,6 +72,10 @@ val appModule = module {
     single<ProRepository> {
         if (BuildConfig.DEBUG) FakeProRepository(get(), get()) else PlayProRepository(androidContext(), get(), get())
     }
+    single<AdsGateway> { GoogleAdsGateway(androidContext()) }
+    single { AdsManager(get(), get(), get(), get(), BuildConfig.ADS_GRACE_DAYS.days, hasAdUnits = AdPlacement.entries.any { it.unitId.isNotBlank() } || BuildConfig.AD_UNIT_INTERSTITIAL.isNotBlank()) }
+    single { NativeAdStore(get(), get()) }
+    single { InterstitialController(get(), get(), get()) }
     workerOf(::DailyReminderWorker)
     workerOf(::BillsWorker)
 }

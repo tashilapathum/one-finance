@@ -246,7 +246,7 @@
     <string name="something_went_wrong">යමක් වැරදී ඇත.</string>
     <string name="restored">උපස්ථය ප්‍රතිස්ථාපනය කළා</string>
     <string name="get_pro">One Finance Pro ලබා ගන්න</string>
-    <string name="get_pro_short">තවත් ගිණුම්, ආයෝජන සහ ක්ෂණික අයිතම. එක් වරක් ගෙවන්න, සදහටම ඔබේ.</string>
+    <string name="get_pro_short">දැන්වීම් නැත, තවත් ගිණුම්, ආයෝජන සහ ක්ෂණික අයිතම. එක් වරක් ගෙවන්න, සදහටම ඔබේ.</string>
     <string name="money">මුදල්</string>
     <string name="currency">මුදල් ඒකකය</string>
     <string name="none">නැත</string>
@@ -297,7 +297,12 @@
     <string name="pro_title">One Finance වෙත සහාය වන්න</string>
     <string name="pro_body">එක් වරක් කරන මිලදී ගැනීමකින් පහත සියල්ල විවෘත වන අතර කුඩා, ස්වාධීන යෙදුමකට සහාය වේ.</string>
     <string name="pro_owned_title">ඔබට Pro ඇත</string>
-    <string name="pro_owned_body">One Finance වෙත සහාය දීම ගැන ස්තූතියි. සියල්ල විවෘතයි.</string>
+    <string name="pro_owned_body">One Finance වෙත සහාය දීම ගැන ස්තූතියි. සියල්ල විවෘතයි, දැන්වීම් නැත.</string>
+    <string name="ad_label">දැන්වීම</string>
+    <string name="ad_privacy">දැන්වීම් පෞද්ගලිකත්ව තේරීම්</string>
+    <string name="ad_privacy_sub">දැන්වීම් සඳහා ඔබ එකඟ වූ දේ වෙනස් කරන්න</string>
+    <string name="perk_no_ads">දැන්වීම් නැත</string>
+    <string name="perk_no_ads_body">යෙදුමේ සියලුම දැන්වීම් වහාම ඉවත් වේ.</string>
     <string name="perk_accounts">අසීමිත බැංකු ගිණුම්</string>
     <string name="perk_accounts_body">නොමිලේ අනුවාදයේ පසුම්බියට අමතරව බැංකු ගිණුම් %1$d ක් තබා ගත හැක.</string>
     <string name="perk_investments">අසීමිත ආයෝජන</string>
@@ -310,7 +315,7 @@
     <string name="restore_purchase">මිලදී ගැනීම ප්‍රතිස්ථාපනය කරන්න</string>
     <string name="pro_footnote">වෙනත් දුරකථනයක හෝ පැරණි අනුවාදයක Pro මිලදී ගත්තාද? එකම Google ගිණුමෙන් පිවිසි විට එය ස්වයංක්‍රීයව ප්‍රතිස්ථාපනය වේ.</string>
     <string name="version_x">අනුවාදය %1$s</string>
-    <string name="about_body">ඔබේ පසුම්බියේ මුදල් සහ ගිණුම්වල මුදල් සඳහා පුද්ගලික ලෙජරයක්. සියල්ල ඔබේ දුරකථනයේම රැඳේ.</string>
+    <string name="about_body">ඔබේ පසුම්බියේ මුදල් සහ ගිණුම්වල මුදල් සඳහා පුද්ගලික ලෙජරයක්. ඔබේ මූල්‍ය වාර්තා ඔබේ දුරකථනයේම රැඳේ.</string>
     <string name="rate_app">Google Play හි ඇගයීමක් දෙන්න</string>
     <string name="source_code">GitHub හි මූලාශ්‍ර කේතය</string>
     <string name="report_problem">ගැටලුවක් වාර්තා කරන්න</string>

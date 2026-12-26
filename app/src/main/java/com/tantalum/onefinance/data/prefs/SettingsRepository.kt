@@ -34,6 +34,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val dailyReminder = booleanPreferencesKey("daily_reminder")
         val reminderMinute = intPreferencesKey("reminder_minute")
         val billReminders = booleanPreferencesKey("bill_reminders")
+        val adsGraceStart = longPreferencesKey("ads_grace_start")
+        val lastInterstitial = longPreferencesKey("last_interstitial_at")
     }
 
     val settings: Flow<AppSettings> = store.data.map(::read)
@@ -64,6 +66,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         dailyReminder = p[Keys.dailyReminder] ?: false,
         reminderMinuteOfDay = p[Keys.reminderMinute] ?: (20 * 60),
         billReminders = p[Keys.billReminders] ?: true,
+        adsGraceStart = p[Keys.adsGraceStart] ?: 0,
+        lastInterstitialAt = p[Keys.lastInterstitial] ?: 0,
     )
 
     private fun write(p: MutablePreferences, s: AppSettings) {
@@ -86,6 +90,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         p[Keys.dailyReminder] = s.dailyReminder
         p[Keys.reminderMinute] = s.reminderMinuteOfDay
         p[Keys.billReminders] = s.billReminders
+        p[Keys.adsGraceStart] = s.adsGraceStart
+        p[Keys.lastInterstitial] = s.lastInterstitialAt
     }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =

@@ -87,6 +87,8 @@ import com.tantalum.onefinance.navigation.QuickListRoute
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
 import java.time.LocalTime
+import androidx.activity.compose.LocalActivity
+import androidx.compose.material.icons.rounded.PrivacyTip
 
 val CurrencySuggestions = listOf("Rs.", "රු", "$", "€", "£", "₹", "¥", "₩", "৳", "₨", "zł", "R$", "AED", "SGD")
 
@@ -97,6 +99,7 @@ fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
     val s = ui.settings
     val nav = LocalNavigator.current
     val context = LocalContext.current
+    val activity = LocalActivity.current
     var dialog by remember { mutableStateOf<String?>(null) }
     val formatter = LocalMoneyFormatter.current
     val saved = stringResource(R.string.backup_saved)
@@ -168,6 +171,9 @@ fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
 
             item { Header(stringResource(R.string.about)) }
             item { Item(Icons.Rounded.Info, stringResource(R.string.about_app), null) { nav.open(AboutRoute) } }
+            if (ui.adPrivacyOptions) item {
+                Item(Icons.Rounded.PrivacyTip, stringResource(R.string.ad_privacy), stringResource(R.string.ad_privacy_sub)) { activity?.let(vm::changeAdPrivacy) }
+            }
             s.legacyMigrationSummary?.let { summary -> item { Item(Icons.Rounded.Restore, stringResource(R.string.upgrade_summary), summary, maxLines = 3) {} } }
         }
     }

@@ -77,6 +77,8 @@ import org.koin.compose.koinInject
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import com.tantalum.onefinance.data.ads.AdsManager
+import androidx.activity.compose.LocalActivity
 
 private enum class Gate { LOADING, MIGRATING, FAILED, ONBOARDING, LOCKED, WELCOME_BACK, MAIN }
 
@@ -122,6 +124,10 @@ private fun Main(homeTab: com.tantalum.onefinance.data.prefs.HomeTab, confirmExi
     val undoBus: UndoBus = koinInject()
     var askExit by remember { mutableStateOf(false) }
     val pending by vm.pendingEntry.collectAsStateWithLifecycle()
+    // Here, not at launch: a consent form must not cover the lock, onboarding or a widget entry.
+    val ads: AdsManager = koinInject()
+    val activity = LocalActivity.current
+    LaunchedEffect(pending == null) { if (pending == null) activity?.let { ads.start(it) } }
     Box {
         MainScaffold(homeTab)
         SnackbarBridge(undoBus)

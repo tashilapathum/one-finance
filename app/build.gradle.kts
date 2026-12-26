@@ -9,6 +9,20 @@ plugins {
     alias(libs.plugins.aboutlibraries)
 }
 
+/** AdMob placements. Release IDs come from gradle.properties (`admob.unit.<name>`); blank turns a placement off. */
+val adPlacements = listOf("activity", "reports", "tools", "wallet", "interstitial")
+val demoNativeUnit = "ca-app-pub-3940256099942544/2247696110"
+val demoInterstitialUnit = "ca-app-pub-3940256099942544/1033173712"
+val adMobAppId = "ca-app-pub-8303071997891278~7113367134"
+
+fun com.android.build.api.dsl.ApplicationBuildType.adConfig(graceDays: Int, unit: (String) -> String) {
+    adPlacements.forEach { buildConfigField("String", "AD_UNIT_${it.uppercase()}", "\"${unit(it)}\"") }
+    buildConfigField("int", "ADS_GRACE_DAYS", "$graceDays")
+}
+
+/** Google's demo units: our own ads must never be loaded or tapped while testing. */
+fun demoUnit(placement: String) = if (placement == "interstitial") demoInterstitialUnit else demoNativeUnit
+
 android {
     namespace = "com.tantalum.onefinance"
     compileSdk {
@@ -22,17 +36,21 @@ android {
         versionCode = 26
         versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["adMobAppId"] = adMobAppId
+        buildConfigField("String", "ADMOB_APP_ID", "\"$adMobAppId\"")
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            adConfig(graceDays = 0, unit = ::demoUnit)
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            adConfig(graceDays = 7) { providers.gradleProperty("admob.unit.$it").getOrElse("") }
         }
         // Release code (R8 + resource shrinking) under the debug package and key, to smoke-test
         // the minified app on a device over existing debug data. Never shipped.
@@ -40,6 +58,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-qa"
+            adConfig(graceDays = 0, unit = ::demoUnit)
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
@@ -111,6 +130,8 @@ dependencies {
 
     implementation(libs.work.runtime)
     implementation(libs.billing)
+    implementation(libs.ads.mobile)
+    implementation(libs.ump)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)

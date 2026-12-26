@@ -47,6 +47,10 @@ import com.tantalum.onefinance.navigation.CategoriesRoute
 import com.tantalum.onefinance.navigation.LoansRoute
 import com.tantalum.onefinance.navigation.QuickListRoute
 import org.koin.compose.viewmodel.koinViewModel
+import com.tantalum.onefinance.data.ads.AdPlacement
+import com.tantalum.onefinance.feature.ads.NativeAdCard
+import com.tantalum.onefinance.feature.ads.rememberNativeAd
+import androidx.compose.foundation.layout.padding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +58,7 @@ fun ToolsScreen(vm: ToolsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     val f = LocalMoneyFormatter.current
+    val ad = rememberNativeAd(AdPlacement.TOOLS)
     AppScaffold(topBar = { TabTopBar(stringResource(R.string.tab_tools)) }) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(160.dp),
@@ -93,6 +98,9 @@ fun ToolsScreen(vm: ToolsViewModel = koinViewModel()) {
             item {
                 Tool(stringResource(R.string.categories), Icons.Rounded.Category, FinanceTheme.colors.expense, 6,
                     stringResource(R.string.categories_sub)) { nav.open(CategoriesRoute) }
+            }
+            if (ad != null) item(key = "ad", span = { GridItemSpan(maxLineSpan) }) {
+                NativeAdCard(ad, Modifier.animateItem().padding(top = Spacing.adGap - Spacing.md))
             }
         }
     }

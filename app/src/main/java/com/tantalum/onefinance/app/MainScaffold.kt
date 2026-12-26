@@ -83,6 +83,12 @@ import com.tantalum.onefinance.navigation.SettingsRoute
 import com.tantalum.onefinance.navigation.ToolsRoute
 import com.tantalum.onefinance.navigation.WalletRoute
 import kotlin.reflect.KClass
+import com.tantalum.onefinance.data.ads.InterstitialController
+import androidx.activity.compose.LocalActivity
+import org.koin.compose.koinInject
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 private data class Tab(val route: Any, val type: KClass<*>, @StringRes val label: Int, val icon: ImageVector)
 
@@ -144,6 +150,17 @@ fun MainScaffold(homeTab: HomeTab) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = destination == null || tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.type) } }
+
+    val interstitial: InterstitialController = koinInject()
+    val activity = LocalActivity.current
+    val inReports = destination?.hasRoute(ReportsRoute::class) == true
+    // Not saved: after a rotation or unlock this is false, so only a real "back" counts as leaving.
+    var wasInReports by remember { mutableStateOf(false) }
+    LaunchedEffect(inReports) {
+        if (inReports) interstitial.onReportsOpened()
+        else if (wasInReports) activity?.let(interstitial::onReportsLeft)
+        wasInReports = inReports
+    }
 
     // Wide windows (landscape, tablets, unfolded) get a side rail instead of the bottom bar.
     val wide = LocalConfiguration.current.screenWidthDp >= 600

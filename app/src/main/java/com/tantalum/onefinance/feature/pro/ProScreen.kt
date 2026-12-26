@@ -44,6 +44,7 @@ import com.tantalum.onefinance.feature.common.BackTopBar
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.material.icons.rounded.Block
 
 class ProViewModel(val repo: ProRepository) : ViewModel() {
     val isPro = repo.isPro.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -72,11 +73,12 @@ fun ProScreen(vm: ProViewModel = koinViewModel()) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
             }
-            item { Perk(Icons.Rounded.AccountBalance, stringResource(R.string.perk_accounts), stringResource(R.string.perk_accounts_body, ProLimits.BANK_ACCOUNTS), 1) }
-            item { Perk(Icons.Rounded.ShowChart, stringResource(R.string.perk_investments), stringResource(R.string.perk_investments_body, ProLimits.INVESTMENTS), 2) }
-            item { Perk(Icons.Rounded.Bolt, stringResource(R.string.perk_quick), stringResource(R.string.perk_quick_body, ProLimits.QUICK_ITEMS), 3) }
+            item { Perk(Icons.Rounded.Block, stringResource(R.string.perk_no_ads), stringResource(R.string.perk_no_ads_body), 1) }
+            item { Perk(Icons.Rounded.AccountBalance, stringResource(R.string.perk_accounts), stringResource(R.string.perk_accounts_body, ProLimits.BANK_ACCOUNTS), 2) }
+            item { Perk(Icons.Rounded.ShowChart, stringResource(R.string.perk_investments), stringResource(R.string.perk_investments_body, ProLimits.INVESTMENTS), 3) }
+            item { Perk(Icons.Rounded.Bolt, stringResource(R.string.perk_quick), stringResource(R.string.perk_quick_body, ProLimits.QUICK_ITEMS), 4) }
             if (!isPro) item {
-                Column(Modifier.enterOnce(4)) {
+                Column(Modifier.enterOnce(5)) {
                     Button(onClick = { activity?.let(vm::buy) }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium,
                         enabled = purchase != PurchaseState.Pending) {
                         Text(price?.let { stringResource(R.string.buy_for, it) } ?: stringResource(R.string.buy_pro))

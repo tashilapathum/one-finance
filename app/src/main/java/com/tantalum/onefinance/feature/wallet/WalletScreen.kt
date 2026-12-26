@@ -92,6 +92,20 @@ import com.tantalum.onefinance.navigation.ActivityRoute
 import com.tantalum.onefinance.navigation.QuickListRoute
 import com.tantalum.onefinance.navigation.ReportsRoute
 import org.koin.compose.viewmodel.koinViewModel
+import com.tantalum.onefinance.data.ads.AdPlacement
+import com.tantalum.onefinance.feature.ads.NativeAdCard
+import com.tantalum.onefinance.feature.ads.rememberNativeAd
+import com.tantalum.onefinance.data.ads.AdsPolicy
+import com.tantalum.onefinance.feature.ads.rememberEntersOffScreen
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,6 +121,13 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
     val undoText = stringResource(R.string.undo)
     val adjustNote = stringResource(R.string.balance_adjusted)
 
+    val list = rememberLazyListState()
+    val ad = rememberNativeAd(AdPlacement.WALLET)
+    // Balance, quick list, summary, section header, then the recent entries above the ad.
+    val adIndex = if (state.recent.size >= AdsPolicy.WALLET_MIN_RECENT) 3 + (if (state.summary != null) 1 else 0) + state.recent.size else null
+    val showAd = rememberEntersOffScreen(ad, list, adIndex)
+    val fabCoversAd = rememberFabCoversAd(list)
+
     Box(Modifier.fillMaxSize()) {
         AppScaffold(
             topBar = {
@@ -116,6 +137,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
             },
         ) { padding ->
             LazyColumn(
+                state = list,
                 contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 120.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
@@ -151,6 +173,9 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
                     items(state.recent, key = { "r" + it.id }) { tx ->
                         TransactionListItem(tx, Modifier.animateItem(), showDate = true, onClick = { entry = EntryRequest(edit = tx) })
                     }
+                    if (showAd && ad != null) item(key = AD_KEY) {
+                        NativeAdCard(ad, Modifier.padding(start = Spacing.gutter, end = Spacing.gutter, top = Spacing.adGap - Spacing.lg))
+                    }
                 } else if (!state.loading) {
                     item(key = "first") {
                         FirstEntryHint(Modifier.padding(horizontal = Spacing.gutter).enterOnce(3)) { fabOpen = true }
@@ -160,7 +185,11 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
         }
 
         Scrim(fabOpen) { fabOpen = false }
-        SpeedDial(
+        AnimatedVisibility(
+            visible = !fabCoversAd || fabOpen, modifier = Modifier.align(Alignment.BottomEnd),
+            enter = fadeIn(Motion.enter()) + scaleIn(Motion.enter(), initialScale = 0.8f),
+            exit = fadeOut(Motion.exit()) + scaleOut(Motion.exit(), targetScale = 0.8f),
+        ) { SpeedDial(
             expanded = fabOpen, onExpandedChange = { fabOpen = it },
             contentDescription = stringResource(R.string.add_entry),
             actions = buildList {
@@ -174,8 +203,8 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
                     entry = EntryRequest(EntryKind.EXPENSE, accountId = state.wallet?.id)
                 })
             },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.gutter),
-        )
+            modifier = Modifier.padding(Spacing.gutter),
+        ) }
     }
 
     entry?.let { TransactionSheet(it) { entry = null } }
@@ -189,6 +218,25 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
             onConfirm = { vm.setWalletBalance(it, adjustNote); editBalance = false },
         )
     }
+}
+
+private const val AD_KEY = "ad"
+private val FabHeight = 56.dp
+
+/** True while scrolling moves the ad under the add button. App controls must never cover an ad. */
+@Composable
+private fun rememberFabCoversAd(list: LazyListState): Boolean {
+    val density = LocalDensity.current
+    val covers by remember(list, density) {
+        derivedStateOf {
+            val layout = list.layoutInfo
+            val ad = layout.visibleItemsInfo.firstOrNull { it.key == AD_KEY } ?: return@derivedStateOf false
+            val fabBottom = layout.viewportEndOffset - with(density) { Spacing.gutter.roundToPx() }
+            val fabTop = fabBottom - with(density) { (FabHeight + Spacing.sm).roundToPx() }
+            ad.offset < fabBottom && ad.offset + ad.size > fabTop
+        }
+    }
+    return covers
 }
 
 @Composable

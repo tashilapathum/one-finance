@@ -59,11 +59,15 @@ import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import com.tantalum.onefinance.data.ads.AdPlacement
+import com.tantalum.onefinance.feature.ads.NativeAdCard
+import com.tantalum.onefinance.feature.ads.rememberNativeAd
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportsScreen(vm: ReportsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val ad = rememberNativeAd(AdPlacement.REPORTS)
     AppScaffold(topBar = { BackTopBar(stringResource(R.string.reports)) }) { padding ->
         LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -93,6 +97,9 @@ fun ReportsScreen(vm: ReportsViewModel = koinViewModel()) {
             item(key = "compare") { CompareCard(s) }
             item(key = "chart") { SpendingChart(s) }
             item(key = "cats") { CategoryCard(s) }
+            if (ad != null && s.byCategory.isNotEmpty()) item(key = "ad") {
+                NativeAdCard(ad, Modifier.animateItem().padding(top = Spacing.adGap - Spacing.md))
+            }
         }
     }
 }

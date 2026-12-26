@@ -26,6 +26,9 @@ data class AppSettings(
     val dailyReminder: Boolean = false,
     val reminderMinuteOfDay: Int = 20 * 60,
     val billReminders: Boolean = true,
+    /** First 2.0 launch: ads start a few days after this. 0 until recorded. */
+    val adsGraceStart: Long = 0,
+    val lastInterstitialAt: Long = 0,
 ) {
     val pinEnabled: Boolean get() = pinHash != null
 }

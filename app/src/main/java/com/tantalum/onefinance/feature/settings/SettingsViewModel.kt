@@ -19,8 +19,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import android.app.Activity
+import com.tantalum.onefinance.data.ads.AdsManager
 
-data class SettingsUiState(val settings: AppSettings = AppSettings(), val isPro: Boolean = false)
+data class SettingsUiState(val settings: AppSettings = AppSettings(), val isPro: Boolean = false, val adPrivacyOptions: Boolean = false)
 
 class SettingsViewModel(
     private val repo: SettingsRepository,
@@ -28,11 +30,14 @@ class SettingsViewModel(
     private val backup: BackupManager,
     private val reminders: ReminderScheduler,
     private val undoBus: UndoBus,
+    private val ads: AdsManager,
 ) : ViewModel() {
-    val state: StateFlow<SettingsUiState> = combine(repo.settings, pro.isPro) { s, p -> SettingsUiState(s, p) }
+    val state: StateFlow<SettingsUiState> = combine(repo.settings, pro.isPro, ads.privacyOptionsRequired) { s, p, a -> SettingsUiState(s, p, a) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState())
 
     private fun update(f: (AppSettings) -> AppSettings) = viewModelScope.launch { repo.update(f) }
+
+    fun changeAdPrivacy(activity: Activity) = viewModelScope.launch { ads.changePrivacyOptions(activity) }
 
     fun setTheme(t: ThemeMode) = update { it.copy(themeMode = t) }
     fun setDynamic(on: Boolean) = update { it.copy(dynamicColor = on) }
