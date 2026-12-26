@@ -99,8 +99,6 @@ fun QuickListScreen(vm: QuickListViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     var editing by remember { mutableStateOf<QuickItem?>(null) }
-    val removed = stringResource(R.string.item_removed)
-    val undo = stringResource(R.string.undo)
     AppScaffold(
         topBar = { BackTopBar(stringResource(R.string.quick_list)) },
         floatingActionButton = {
@@ -129,9 +127,20 @@ fun QuickListScreen(vm: QuickListViewModel = koinViewModel()) {
             }
         }
     }
-    editing?.let { item ->
-        QuickItemDialog(item, state, { editing = null }, if (item.id != 0L) ({ vm.delete(item, removed, undo); editing = null }) else null) { vm.save(it); editing = null }
-    }
+    editing?.let { item -> QuickItemEditor(item, onDismiss = { editing = null }, vm = vm) }
+}
+
+/** Adds ([QuickItem.id] = 0) or edits one quick item, from the list or straight from its chip on the Wallet screen. */
+@Composable
+fun QuickItemEditor(item: QuickItem, onDismiss: () -> Unit, vm: QuickListViewModel = koinViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val removed = stringResource(R.string.item_removed)
+    val undo = stringResource(R.string.undo)
+    QuickItemDialog(
+        item, state, onDismiss,
+        onDelete = if (item.id != 0L) ({ vm.delete(item, removed, undo); onDismiss() }) else null,
+        onSave = { vm.save(it); onDismiss() },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

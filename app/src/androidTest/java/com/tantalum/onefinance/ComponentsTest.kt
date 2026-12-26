@@ -39,12 +39,18 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tantalum.onefinance.core.designsystem.OneFinanceTheme
 import com.tantalum.onefinance.core.designsystem.SpeedDial
 import com.tantalum.onefinance.core.designsystem.SpeedDialAction
+import com.tantalum.onefinance.core.money.Money
+import com.tantalum.onefinance.domain.model.QuickItem
 import com.tantalum.onefinance.feature.lock.PinPad
+import com.tantalum.onefinance.feature.wallet.QuickRow
+import com.tantalum.onefinance.feature.wallet.WalletUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -111,6 +117,21 @@ class ComponentsTest {
         rule.runOnUiThread { dynamic = true }
         rule.mainClock.advanceTimeBy(1_000)
         assertEquals(expected, shown)
+    }
+
+    @Test fun quickChipTapLogsAndLongPressEditsThatItem() {
+        val tea = QuickItem(1, "Tea", Money(5_000), null, null, 0)
+        val bus = QuickItem(2, "Bus fare", Money(8_000), null, null, 1)
+        val calls = mutableListOf<Pair<String, QuickItem?>>()
+        rule.setContent {
+            OneFinanceTheme {
+                QuickRow(WalletUiState(quickItems = listOf(tea, bus)), onLog = { calls += "log" to it }, onEdit = { calls += "edit" to it },
+                    onManage = { calls += "manage" to null }, onDismissHint = {})
+            }
+        }
+        rule.onNodeWithText("Tea", substring = true).performClick()
+        rule.onNodeWithText("Bus fare", substring = true).performTouchInput { longClick() }
+        assertEquals(listOf("log" to tea, "edit" to bus), calls)
     }
 
     @Test fun aboutScreenOpens() {

@@ -6,6 +6,12 @@
 Logging an entry takes two taps, everything stays on your phone, and the app is available in
 English and Sinhala.
 
+| Wallet | Accounts | Activity |
+|---|---|---|
+| <img src=".github/screenshots/wallet.png" width="240" alt="Wallet screen with balance, quick list and today’s summary"> | <img src=".github/screenshots/accounts.png" width="240" alt="Accounts screen with net worth and three accounts"> | <img src=".github/screenshots/activity.png" width="240" alt="Activity screen listing entries by day"> |
+| **Investments** | **Reports** | **Dark theme** |
+| <img src=".github/screenshots/investments.png" width="240" alt="Investments screen with current value and profit"> | <img src=".github/screenshots/reports.png" width="240" alt="Monthly report with spending chart and categories"> | <img src=".github/screenshots/wallet-dark.png" width="240" alt="Wallet screen in the dark theme"> |
+
 ## 💵 Wallet
 The wallet is the cash you actually carry. You have one wallet, plus as many accounts as you need.
 
