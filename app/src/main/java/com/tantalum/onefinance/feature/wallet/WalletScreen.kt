@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.wallet
 
+import com.tantalum.onefinance.domain.model.QuickItem
 import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -86,6 +87,7 @@ import com.tantalum.onefinance.feature.common.title
 import com.tantalum.onefinance.feature.entry.EntryKind
 import com.tantalum.onefinance.feature.entry.EntryRequest
 import com.tantalum.onefinance.feature.entry.TransactionSheet
+import com.tantalum.onefinance.feature.quicklist.QuickItemEditor
 import com.tantalum.onefinance.navigation.ActivityRoute
 import com.tantalum.onefinance.navigation.QuickListRoute
 import com.tantalum.onefinance.navigation.ReportsRoute
@@ -99,6 +101,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
     var fabOpen by rememberSaveable { mutableStateOf(false) }
     var entry by remember { mutableStateOf<EntryRequest?>(null) }
     var editBalance by remember { mutableStateOf(false) }
+    var editingQuickItem by remember { mutableStateOf<QuickItem?>(null) }
     val haptic = LocalHapticFeedback.current
     val addedText = stringResource(R.string.quick_added)
     val undoText = stringResource(R.string.undo)
@@ -128,6 +131,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
                     QuickRow(
                         state = state,
                         onLog = { item -> haptic.performHapticFeedback(HapticFeedbackType.Confirm); vm.logQuickItem(item, addedText.format(item.name), undoText) },
+                        onEdit = { editingQuickItem = it },
                         onManage = { nav.open(QuickListRoute) },
                         onDismissHint = vm::dismissQuickHint,
                         modifier = Modifier.enterOnce(1),
@@ -175,6 +179,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
     }
 
     entry?.let { TransactionSheet(it) { entry = null } }
+    editingQuickItem?.let { QuickItemEditor(it, onDismiss = { editingQuickItem = null }) }
     if (editBalance) {
         AmountDialog(
             title = stringResource(R.string.set_wallet_balance),
@@ -220,9 +225,10 @@ private fun BalanceCard(balance: Money, netWorth: Money?, onEdit: () -> Unit, mo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun QuickRow(
+internal fun QuickRow(
     state: WalletUiState,
-    onLog: (com.tantalum.onefinance.domain.model.QuickItem) -> Unit,
+    onLog: (QuickItem) -> Unit,
+    onEdit: (QuickItem) -> Unit,
     onManage: () -> Unit,
     onDismissHint: () -> Unit,
     modifier: Modifier = Modifier,
@@ -234,7 +240,9 @@ private fun QuickRow(
                 items(state.quickItems, key = { it.id }) { item ->
                     Surface(
                         shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).combinedClickable(onClick = { onLog(item) }, onLongClick = onManage),
+                        modifier = Modifier.clip(RoundedCornerShape(50)).combinedClickable(
+                            onLongClickLabel = stringResource(R.string.edit_item), onLongClick = { onEdit(item) }, onClick = { onLog(item) },
+                        ),
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             item.category?.let { CategoryDot(Color(it.color)); Spacer(Modifier.width(8.dp)) }
