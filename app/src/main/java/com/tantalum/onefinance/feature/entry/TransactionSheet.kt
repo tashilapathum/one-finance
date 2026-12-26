@@ -70,6 +70,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.tantalum.onefinance.R
 import com.tantalum.onefinance.app.UndoBus
 import com.tantalum.onefinance.app.UndoMessage
@@ -96,7 +97,9 @@ import java.time.ZoneOffset
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TransactionSheet(request: EntryRequest, onDismiss: () -> Unit) {
-    val vm: TransactionEditorViewModel = koinViewModel(key = request.hashCode().toString()) { parametersOf(request) }
+    // One view model per opening. Owned by the screen, it would come back with the last typed amount for the same request.
+    val owner = rememberViewModelStoreOwner()
+    val vm: TransactionEditorViewModel = koinViewModel(viewModelStoreOwner = owner) { parametersOf(request) }
     val state by vm.state.collectAsStateWithLifecycle()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
