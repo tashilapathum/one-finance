@@ -3,6 +3,9 @@ package com.tantalum.onefinance.app
 import android.annotation.SuppressLint
 import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -165,6 +168,7 @@ fun MainScaffold(homeTab: HomeTab) {
 
     // Wide windows (landscape, tablets, unfolded) get a side rail instead of the bottom bar.
     val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val sideInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     CompositionLocalProvider(LocalNavigator provides navigator, LocalSnackbar provides snackbar) {
         androidx.compose.foundation.layout.Row {
         if (wide && onTab) {
@@ -215,7 +219,10 @@ fun MainScaffold(homeTab: HomeTab) {
             NavHost(
                 navController = nav,
                 startDestination = homeTab.route(),
-                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding)
+                    // In landscape, keep whole screens clear of the camera cutout and side navigation bar. The rail already covers the start.
+                    .then(if (wide && onTab) Modifier.consumeWindowInsets(sideInsets.only(WindowInsetsSides.Start)) else Modifier)
+                    .windowInsetsPadding(sideInsets),
                 enterTransition = { NavMotion.enter(this, tabTypes) },
                 exitTransition = { NavMotion.exit(this, tabTypes) },
                 popEnterTransition = { NavMotion.popEnter(this, tabTypes) },

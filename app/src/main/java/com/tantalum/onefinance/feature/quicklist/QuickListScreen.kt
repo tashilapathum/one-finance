@@ -10,24 +10,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +67,7 @@ import com.tantalum.onefinance.domain.model.Account
 import com.tantalum.onefinance.domain.model.Category
 import com.tantalum.onefinance.domain.model.QuickItem
 import com.tantalum.onefinance.feature.common.BackTopBar
+import com.tantalum.onefinance.feature.common.FormSheet
 import com.tantalum.onefinance.navigation.ProRoute
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -136,63 +137,57 @@ fun QuickItemEditor(item: QuickItem, onDismiss: () -> Unit, vm: QuickListViewMod
     val state by vm.state.collectAsStateWithLifecycle()
     val removed = stringResource(R.string.item_removed)
     val undo = stringResource(R.string.undo)
-    QuickItemDialog(
+    QuickItemSheet(
         item, state, onDismiss,
         onDelete = if (item.id != 0L) ({ vm.delete(item, removed, undo); onDismiss() }) else null,
         onSave = { vm.save(it); onDismiss() },
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun QuickItemDialog(item: QuickItem, state: QuickListUiState, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (QuickItem) -> Unit) {
+private fun QuickItemSheet(item: QuickItem, state: QuickListUiState, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (QuickItem) -> Unit) {
     val f = LocalMoneyFormatter.current
     var name by remember { mutableStateOf(item.name) }
     var price by remember { mutableStateOf(if (item.price.isZero) "" else f.formatForInput(item.price)) }
     var category by remember { mutableStateOf(item.category) }
     var accountId by remember { mutableStateOf(item.accountId) }
     val parsed = AmountParser.parse(price)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item.id == 0L) R.string.add_item else R.string.edit_item)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.item)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                OutlinedTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.price)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                if (state.categories.isNotEmpty()) {
-                    Text(stringResource(R.string.category), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        state.categories.forEach { c ->
-                            FilterChip(category?.id == c.id, { category = if (category?.id == c.id) null else c }, { Text(c.name) },
-                                leadingIcon = { CategoryDot(Color(c.color)) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(c.color).copy(alpha = 0.22f)))
-                        }
-                    }
-                }
-                if (state.accounts.size > 1) {
-                    Text(stringResource(R.string.pay_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        state.accounts.forEach { a ->
-                            val selected = (accountId ?: state.accounts.first { it.isWallet }.id) == a.id
-                            FilterChip(selected, { accountId = if (a.isWallet) null else a.id }, { Text(a.name) })
-                        }
-                    }
+    FormSheet(onDismiss) {
+        Text(stringResource(if (item.id == 0L) R.string.add_item else R.string.edit_item), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.item)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+        OutlinedTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.price)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        if (state.categories.isNotEmpty()) {
+            Text(stringResource(R.string.category), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                state.categories.forEach { c ->
+                    FilterChip(category?.id == c.id, { category = if (category?.id == c.id) null else c }, { Text(c.name) },
+                        leadingIcon = { CategoryDot(Color(c.color)) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(c.color).copy(alpha = 0.22f)))
                 }
             }
-        },
-        confirmButton = {
-            TextButton(enabled = name.isNotBlank() && parsed != null && parsed.isPositive, onClick = {
-                onSave(item.copy(name = name.trim(), price = parsed!!.abs(), category = category, accountId = accountId))
-            }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
-                TextButton(onDismiss) { Text(stringResource(android.R.string.cancel)) }
+        }
+        if (state.accounts.size > 1) {
+            Text(stringResource(R.string.pay_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                state.accounts.forEach { a ->
+                    val selected = (accountId ?: state.accounts.first { it.isWallet }.id) == a.id
+                    FilterChip(selected, { accountId = if (a.isWallet) null else a.id }, { Text(a.name) })
+                }
             }
-        },
-    )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error)
+            }
+            Button(
+                onClick = { onSave(item.copy(name = name.trim(), price = parsed!!.abs(), category = category, accountId = accountId)) },
+                enabled = name.isNotBlank() && parsed != null && parsed.isPositive,
+                modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium,
+            ) { Text(stringResource(R.string.save)) }
+        }
+    }
 }

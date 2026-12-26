@@ -2,6 +2,7 @@ package com.tantalum.onefinance.feature.tools
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -17,11 +17,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -35,7 +33,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -43,7 +40,6 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +79,7 @@ import com.tantalum.onefinance.domain.model.CartItem
 import com.tantalum.onefinance.feature.common.AppScaffold
 import com.tantalum.onefinance.feature.common.BackTopBar
 import org.koin.compose.viewmodel.koinViewModel
+import com.tantalum.onefinance.feature.common.FormSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -177,25 +174,39 @@ private fun CartRow(item: CartItem, modifier: Modifier, onClick: () -> Unit, onT
     }
 }
 
-/** Docked under the list: what everything costs, and logging the ticked part as one expense. */
+/** Docked under the list: what everything costs, and logging the ticked part as one expense. One row when wide, to leave landscape room for the list. */
 @Composable
 private fun TotalPanel(total: Money, ticked: Money, onLog: () -> Unit) {
-    val f = LocalMoneyFormatter.current
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.gutter, vertical = Spacing.lg)) {
-            TotalRow(total)
-            Spacer(Modifier.height(Spacing.md))
-            Button(onLog, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = ticked.isPositive, shape = MaterialTheme.shapes.medium) {
-                Text(if (ticked.isPositive) stringResource(R.string.log_ticked_x, f.format(ticked)) else stringResource(R.string.tick_to_log),
-                    textAlign = TextAlign.Center)
+        BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            if (maxWidth >= 600.dp) {
+                Row(Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                    TotalRow(total, Modifier.weight(1f))
+                    Spacer(Modifier.width(Spacing.xxl))
+                    LogButton(ticked, Modifier.weight(1f), onLog)
+                }
+            } else {
+                Column(Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    TotalRow(total)
+                    LogButton(ticked, Modifier.fillMaxWidth(), onLog)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TotalRow(total: Money) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun LogButton(ticked: Money, modifier: Modifier, onLog: () -> Unit) {
+    val f = LocalMoneyFormatter.current
+    Button(onLog, modifier.heightIn(min = 52.dp), enabled = ticked.isPositive, shape = MaterialTheme.shapes.medium) {
+        Text(if (ticked.isPositive) stringResource(R.string.log_ticked_x, f.format(ticked)) else stringResource(R.string.tick_to_log),
+            textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun TotalRow(total: Money, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(Spacing.md))
         Spacer(Modifier.weight(1f))
@@ -216,33 +227,29 @@ private fun CartItemSheet(item: CartItem, onDismiss: () -> Unit, onDelete: (() -
     fun draft() = item.copy(name = name.trim(), unitPrice = AmountParser.parse(price) ?: Money.ZERO, quantity = qty)
     fun save() { if (name.isNotBlank()) onSave(draft()) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(if (item.id == 0L) R.string.add_item else R.string.edit_item), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text(stringResource(R.string.item)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.weight(1f),
-                    label = { Text(stringResource(R.string.price)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { save() }))
-                Spacer(Modifier.width(Spacing.md))
-                // The field's label sits 8dp above its box, so nudge the stepper down to line up with the box.
-                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalIconButton({ qty-- }, enabled = qty > 1) { Icon(Icons.Rounded.Remove, stringResource(R.string.less)) }
-                    Text("$qty", style = AmountStyles.row, textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(min = 40.dp).semantics { contentDescription = "$quantity: $qty" })
-                    FilledTonalIconButton({ qty++ }, enabled = qty < 999) { Icon(Icons.Rounded.Add, stringResource(R.string.more_qty)) }
-                }
+    FormSheet(onDismiss) {
+        Text(stringResource(if (item.id == 0L) R.string.add_item else R.string.edit_item), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text(stringResource(R.string.item)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.weight(1f),
+                label = { Text(stringResource(R.string.price)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { save() }))
+            Spacer(Modifier.width(Spacing.md))
+            // The field's label sits 8dp above its box, so nudge the stepper down to line up with the box.
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalIconButton({ qty-- }, enabled = qty > 1) { Icon(Icons.Rounded.Remove, stringResource(R.string.less)) }
+                Text("$qty", style = AmountStyles.row, textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 40.dp).semantics { contentDescription = "$quantity: $qty" })
+                FilledTonalIconButton({ qty++ }, enabled = qty < 999) { Icon(Icons.Rounded.Add, stringResource(R.string.more_qty)) }
             }
-            TotalRow(draft().total)
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-                Button(onClick = { save() }, enabled = name.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) {
-                    Text(stringResource(R.string.save))
-                }
+        }
+        TotalRow(draft().total)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            Button(onClick = { save() }, enabled = name.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.save))
             }
         }
     }

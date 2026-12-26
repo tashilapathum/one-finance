@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +54,7 @@ import com.tantalum.onefinance.core.designsystem.enterOnce
 import com.tantalum.onefinance.core.money.AmountParser
 import com.tantalum.onefinance.core.money.Money
 import com.tantalum.onefinance.domain.model.Account
+import com.tantalum.onefinance.feature.common.FormSheet
 import com.tantalum.onefinance.feature.common.TabTopBar
 import com.tantalum.onefinance.navigation.AccountDetailRoute
 import com.tantalum.onefinance.navigation.ProRoute
@@ -144,22 +142,19 @@ fun NewAccountSheet(
     var details by remember { mutableStateOf(initialDetails) }
     var opening by remember { mutableStateOf("") }
     val formatter = LocalMoneyFormatter.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.account_name)) },
-                singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
-            if (showOpening) OutlinedTextField(opening, { opening = it.filter { c -> c.isDigit() || c == '.' || c == ',' || c == '-' } },
-                Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.current_balance)) }, singleLine = true,
-                prefix = { Text(formatter.symbol) }, textStyle = AmountStyles.row,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            OutlinedTextField(details, { details = it.take(120) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.account_details_hint)) },
-                singleLine = true)
-            Spacer(Modifier.height(Spacing.xs))
-            Button(onClick = { onSave(name, details, AmountParser.parse(opening) ?: Money.ZERO) }, enabled = name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
-        }
+    FormSheet(onDismiss) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.account_name)) },
+            singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
+        if (showOpening) OutlinedTextField(opening, { opening = it.filter { c -> c.isDigit() || c == '.' || c == ',' || c == '-' } },
+            Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.current_balance)) }, singleLine = true,
+            prefix = { Text(formatter.symbol) }, textStyle = AmountStyles.row,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(details, { details = it.take(120) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.account_details_hint)) },
+            singleLine = true)
+        Spacer(Modifier.height(Spacing.xs))
+        Button(onClick = { onSave(name, details, AmountParser.parse(opening) ?: Money.ZERO) }, enabled = name.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
     }
 }
 

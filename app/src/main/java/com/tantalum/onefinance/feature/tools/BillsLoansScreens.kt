@@ -15,15 +15,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -40,7 +36,6 @@ import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
@@ -83,6 +78,7 @@ import com.tantalum.onefinance.data.db.LoanDirection
 import com.tantalum.onefinance.domain.model.Bill
 import com.tantalum.onefinance.domain.model.Loan
 import com.tantalum.onefinance.feature.common.BackTopBar
+import com.tantalum.onefinance.feature.common.FormSheet
 import com.tantalum.onefinance.feature.common.addToCalendar
 import com.tantalum.onefinance.feature.common.toCalendarEvent
 import com.tantalum.onefinance.feature.entry.DateChip
@@ -190,28 +186,25 @@ private fun BillSheet(bill: Bill, onDismiss: () -> Unit, onDelete: (() -> Unit)?
     val context = LocalContext.current
     fun draft() = bill.copy(title = title.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO, dueDate = due, isMonthly = monthly,
         remind = remind, remarks = remarks.trim())
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(if (bill.id == 0L) R.string.add_bill else R.string.edit_bill), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(title, { title = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.bill_name)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-            OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.amount)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.due_date), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
-                else OutlinedButton({ due = LocalDate.now() }) { Text(stringResource(R.string.set_date)) }
-            }
-            draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
-            ToggleRow(stringResource(R.string.repeats_monthly), monthly) { monthly = it }
-            ToggleRow(stringResource(R.string.remind_me), remind) { remind = it }
-            OutlinedTextField(remarks, { remarks = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-                Button(onClick = { onSave(draft()) }, enabled = title.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
-            }
+    FormSheet(onDismiss) {
+        Text(stringResource(if (bill.id == 0L) R.string.add_bill else R.string.edit_bill), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(title, { title = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.bill_name)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+        OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.amount)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.due_date), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
+            else OutlinedButton({ due = LocalDate.now() }) { Text(stringResource(R.string.set_date)) }
+        }
+        draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
+        ToggleRow(stringResource(R.string.repeats_monthly), monthly) { monthly = it }
+        ToggleRow(stringResource(R.string.remind_me), remind) { remind = it }
+        OutlinedTextField(remarks, { remarks = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            Button(onClick = { onSave(draft()) }, enabled = title.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
         }
     }
 }
@@ -316,37 +309,34 @@ private fun LoanSheet(loan: Loan, onDismiss: () -> Unit, onDelete: (() -> Unit)?
     val context = LocalContext.current
     fun draft() = loan.copy(direction = direction, person = person.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO,
         startDate = start, dueDate = due, details = details.trim())
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                LoanDirection.entries.forEachIndexed { i, d ->
-                    SegmentedButton(direction == d, { direction = d }, SegmentedButtonDefaults.itemShape(i, 2)) {
-                        Text(stringResource(if (d == LoanDirection.LENT) R.string.i_lent else R.string.i_borrowed))
-                    }
+    FormSheet(onDismiss) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            LoanDirection.entries.forEachIndexed { i, d ->
+                SegmentedButton(direction == d, { direction = d }, SegmentedButtonDefaults.itemShape(i, 2)) {
+                    Text(stringResource(if (d == LoanDirection.LENT) R.string.i_lent else R.string.i_borrowed))
                 }
             }
-            OutlinedTextField(person, { person = it.take(50) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.person)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
-            OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.amount)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.date), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                DateChip(start) { start = it }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.pay_back_by), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
-                else OutlinedButton({ due = LocalDate.now().plusMonths(1) }) { Text(stringResource(R.string.set_date)) }
-            }
-            draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
-            OutlinedTextField(details, { details = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-                Button(onClick = { onSave(draft()) }, enabled = person.isNotBlank() && AmountParser.parse(amount) != null, modifier = Modifier.weight(1f).height(52.dp),
-                    shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
-            }
+        }
+        OutlinedTextField(person, { person = it.take(50) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.person)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
+        OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.amount)) }, singleLine = true, prefix = { Text(f.symbol) }, textStyle = AmountStyles.row,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.date), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            DateChip(start) { start = it }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.pay_back_by), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
+            else OutlinedButton({ due = LocalDate.now().plusMonths(1) }) { Text(stringResource(R.string.set_date)) }
+        }
+        draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
+        OutlinedTextField(details, { details = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            Button(onClick = { onSave(draft()) }, enabled = person.isNotBlank() && AmountParser.parse(amount) != null, modifier = Modifier.weight(1f).height(52.dp),
+                shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
         }
     }
 }

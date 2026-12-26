@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,7 +30,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -60,6 +58,7 @@ import com.tantalum.onefinance.core.designsystem.FinanceTheme
 import com.tantalum.onefinance.core.designsystem.Spacing
 import com.tantalum.onefinance.core.time.Formats
 import com.tantalum.onefinance.domain.model.Transaction
+import com.tantalum.onefinance.feature.common.FormSheet
 import com.tantalum.onefinance.feature.common.TabTopBar
 import com.tantalum.onefinance.feature.common.TransactionListItem
 import com.tantalum.onefinance.feature.entry.EntryRequest
@@ -209,23 +208,21 @@ private fun SwipeRow(@Suppress("UNUSED_PARAMETER") tx: Transaction, onDelete: ()
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun FiltersSheet(state: ActivityUiState, vm: ActivityViewModel, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = Spacing.gutter).navigationBarsPadding().padding(bottom = Spacing.lg)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                AnimatedVisibility(state.filters.active) { TextButton(onClick = vm::clearFilters) { Text(stringResource(R.string.clear_filters)) } }
+    FormSheet(onDismiss, verticalArrangement = Arrangement.Top) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            AnimatedVisibility(state.filters.active) { TextButton(onClick = vm::clearFilters) { Text(stringResource(R.string.clear_filters)) } }
+        }
+        Group(stringResource(R.string.date)) {
+            DateFilter.entries.forEach { d -> FilterChip(state.filters.date == d, { vm.setDate(d) }, { Text(stringResource(d.label())) }) }
+        }
+        if (state.categories.isNotEmpty()) Group(stringResource(R.string.category)) {
+            state.categories.forEach { c ->
+                FilterChip(c.id in state.filters.categoryIds, { vm.toggleCategory(c.id) }, { Text(c.name) }, leadingIcon = { CategoryDot(Color(c.color)) })
             }
-            Group(stringResource(R.string.date)) {
-                DateFilter.entries.forEach { d -> FilterChip(state.filters.date == d, { vm.setDate(d) }, { Text(stringResource(d.label())) }) }
-            }
-            if (state.categories.isNotEmpty()) Group(stringResource(R.string.category)) {
-                state.categories.forEach { c ->
-                    FilterChip(c.id in state.filters.categoryIds, { vm.toggleCategory(c.id) }, { Text(c.name) }, leadingIcon = { CategoryDot(Color(c.color)) })
-                }
-            }
-            Group(stringResource(R.string.sort)) {
-                SortOrder.entries.forEach { s -> FilterChip(state.filters.sort == s, { vm.setSort(s) }, { Text(stringResource(s.label())) }) }
-            }
+        }
+        Group(stringResource(R.string.sort)) {
+            SortOrder.entries.forEach { s -> FilterChip(state.filters.sort == s, { vm.setSort(s) }, { Text(stringResource(s.label())) }) }
         }
     }
 }

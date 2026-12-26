@@ -8,25 +8,24 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -38,7 +37,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -55,13 +53,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -80,6 +81,7 @@ import com.tantalum.onefinance.core.designsystem.Motion
 import com.tantalum.onefinance.core.designsystem.Spacing
 import com.tantalum.onefinance.core.time.Formats
 import com.tantalum.onefinance.data.repository.TransactionRepository
+import com.tantalum.onefinance.feature.common.FormSheet
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -115,111 +117,106 @@ fun TransactionSheet(request: EntryRequest, onDismiss: () -> Unit) {
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
-                .padding(horizontal = Spacing.gutter).padding(bottom = Spacing.lg).animateContentSize(Motion.standard()),
-        ) {
-            if (!state.lockKind) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val kinds = buildList { add(EntryKind.EXPENSE); add(EntryKind.INCOME); if (state.canTransfer) add(EntryKind.TRANSFER) }
-                    kinds.forEachIndexed { i, kind ->
-                        SegmentedButton(
-                            selected = state.kind == kind, onClick = { vm.setKind(kind) },
-                            shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
-                        ) { Text(stringResource(kind.label())) }
-                    }
+    FormSheet(onDismiss, Modifier.animateContentSize(Motion.standard()), sheet, Arrangement.Top) {
+        if (!state.lockKind) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val kinds = buildList { add(EntryKind.EXPENSE); add(EntryKind.INCOME); if (state.canTransfer) add(EntryKind.TRANSFER) }
+                kinds.forEachIndexed { i, kind ->
+                    SegmentedButton(
+                        selected = state.kind == kind, onClick = { vm.setKind(kind) },
+                        shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
+                    ) { Text(stringResource(kind.label())) }
                 }
-            } else {
-                Text(stringResource(if (state.isEdit) R.string.edit_entry else state.title ?: state.kind.label()), style = MaterialTheme.typography.titleLarge)
             }
+        } else {
+            Text(stringResource(if (state.isEdit) R.string.edit_entry else state.title ?: state.kind.label()), style = MaterialTheme.typography.titleLarge)
+        }
 
-            AmountInput(
-                text = state.amountText, onText = vm::setAmount, error = state.error == EntryError.AMOUNT,
-                kindColor = when (state.kind) {
-                    EntryKind.EXPENSE -> FinanceTheme.colors.expense
-                    EntryKind.INCOME -> FinanceTheme.colors.income
-                    EntryKind.TRANSFER -> MaterialTheme.colorScheme.primary
-                },
-                autoFocus = !state.isEdit,
+        AmountInput(
+            text = state.amountText, onText = vm::setAmount, error = state.error == EntryError.AMOUNT,
+            kindColor = when (state.kind) {
+                EntryKind.EXPENSE -> FinanceTheme.colors.expense
+                EntryKind.INCOME -> FinanceTheme.colors.income
+                EntryKind.TRANSFER -> MaterialTheme.colorScheme.primary
+            },
+            autoFocus = !state.isEdit,
+        )
+        AnimatedVisibility(state.error != null && state.error != EntryError.AMOUNT) {
+            Text(
+                stringResource(when (state.error) {
+                    EntryError.INSUFFICIENT -> R.string.error_insufficient
+                    EntryError.SAME_ACCOUNT -> R.string.error_same_account
+                    EntryError.NO_TARGET -> R.string.error_pick_account
+                    else -> R.string.error_amount
+                }),
+                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm), textAlign = TextAlign.Center,
             )
-            AnimatedVisibility(state.error != null && state.error != EntryError.AMOUNT) {
-                Text(
-                    stringResource(when (state.error) {
-                        EntryError.INSUFFICIENT -> R.string.error_insufficient
-                        EntryError.SAME_ACCOUNT -> R.string.error_same_account
-                        EntryError.NO_TARGET -> R.string.error_pick_account
-                        else -> R.string.error_amount
-                    }),
-                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm), textAlign = TextAlign.Center,
-                )
-            }
+        }
 
-            OutlinedTextField(
-                value = state.description, onValueChange = vm::setDescription, modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.description)) }, singleLine = true, shape = MaterialTheme.shapes.small,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { vm.save() }),
-            )
-            val suggestions = state.matchingSuggestions
-            AnimatedVisibility(suggestions.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-                LazyRow(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    items(suggestions, key = { it }) { s ->
-                        SuggestionChip(onClick = { vm.setDescription(s) }, label = { Text(s, maxLines = 1) })
-                    }
+        OutlinedTextField(
+            value = state.description, onValueChange = vm::setDescription, modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.description)) }, singleLine = true, shape = MaterialTheme.shapes.small,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { vm.save() }),
+        )
+        val suggestions = state.matchingSuggestions
+        AnimatedVisibility(suggestions.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            LazyRow(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                items(suggestions, key = { it }) { s ->
+                    SuggestionChip(onClick = { vm.setDescription(s) }, label = { Text(s, maxLines = 1) })
                 }
             }
+        }
 
-            Spacer(Modifier.height(Spacing.lg))
-            if (state.kind == EntryKind.EXPENSE && state.categories.isNotEmpty()) {
-                Label(stringResource(R.string.category))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    state.categories.forEach { c ->
-                        val color = Color(c.color)
-                        FilterChip(
-                            selected = state.categoryId == c.id, onClick = { vm.setCategory(c.id) },
-                            label = { Text(c.name) }, leadingIcon = { CategoryDot(color) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = color.copy(alpha = 0.22f)),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(Spacing.lg))
-            }
-
-            val showFrom = !state.lockFrom && !(state.isEdit && state.kind != EntryKind.TRANSFER)
-            val showTo = state.kind == EntryKind.TRANSFER && !state.lockTo
-            if (state.accounts.size > 1 && (showFrom || showTo)) {
-                if (showFrom) {
-                    Label(stringResource(when (state.kind) { EntryKind.INCOME -> R.string.to_account; else -> R.string.from_account }))
-                    AccountChips(state.accounts, state.fromId) { vm.setFrom(it) }
-                }
-                if (showTo) {
-                    Spacer(Modifier.height(Spacing.md))
-                    Label(stringResource(R.string.to_account))
-                    AccountChips(state.accounts.filter { it.id != state.fromId }, state.toId) { vm.setTo(it) }
-                }
-                Spacer(Modifier.height(Spacing.lg))
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                DateChip(state.date, vm::setDate)
-                Spacer(Modifier.weight(1f))
-                if (state.isEdit) {
-                    TextButton(onClick = vm::delete) {
-                        Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
+        Spacer(Modifier.height(Spacing.lg))
+        if (state.kind == EntryKind.EXPENSE && state.categories.isNotEmpty()) {
+            Label(stringResource(R.string.category))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                state.categories.forEach { c ->
+                    val color = Color(c.color)
+                    FilterChip(
+                        selected = state.categoryId == c.id, onClick = { vm.setCategory(c.id) },
+                        label = { Text(c.name) }, leadingIcon = { CategoryDot(color) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = color.copy(alpha = 0.22f)),
+                    )
                 }
             }
             Spacer(Modifier.height(Spacing.lg))
-            Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) {
-                Text(stringResource(if (state.isEdit) R.string.save_changes else when (state.kind) {
-                    EntryKind.EXPENSE -> R.string.add_expense
-                    EntryKind.INCOME -> R.string.add_income
-                    EntryKind.TRANSFER -> R.string.transfer_money
-                }))
+        }
+
+        val showFrom = !state.lockFrom && !(state.isEdit && state.kind != EntryKind.TRANSFER)
+        val showTo = state.kind == EntryKind.TRANSFER && !state.lockTo
+        if (state.accounts.size > 1 && (showFrom || showTo)) {
+            if (showFrom) {
+                Label(stringResource(when (state.kind) { EntryKind.INCOME -> R.string.to_account; else -> R.string.from_account }))
+                AccountChips(state.accounts, state.fromId) { vm.setFrom(it) }
             }
+            if (showTo) {
+                Spacer(Modifier.height(Spacing.md))
+                Label(stringResource(R.string.to_account))
+                AccountChips(state.accounts.filter { it.id != state.fromId }, state.toId) { vm.setTo(it) }
+            }
+            Spacer(Modifier.height(Spacing.lg))
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            DateChip(state.date, vm::setDate)
+            Spacer(Modifier.weight(1f))
+            if (state.isEdit) {
+                TextButton(onClick = vm::delete) {
+                    Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.lg))
+        Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) {
+            Text(stringResource(if (state.isEdit) R.string.save_changes else when (state.kind) {
+                EntryKind.EXPENSE -> R.string.add_expense
+                EntryKind.INCOME -> R.string.add_income
+                EntryKind.TRANSFER -> R.string.transfer_money
+            }))
         }
     }
 }
@@ -255,6 +252,16 @@ private fun AmountInput(text: String, onText: (String) -> Unit, error: Boolean, 
     LaunchedEffect(error) {
         if (error) for (x in listOf(-12f, 10f, -6f, 3f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(70))
     }
+    // It is focused while the sheet and keyboard are still opening, so keep it in view as the keyboard rises (matters in landscape).
+    val intoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, keyboard) {
+        if (focused && keyboard > 0) {
+            withFrameNanos { } // after this keyboard step has been laid out
+            intoView.bringIntoView()
+        }
+    }
     val symbol = LocalMoneyFormatter.current.symbol
     Row(
         Modifier.fillMaxWidth().padding(vertical = Spacing.xl).graphicsLayer { translationX = shake.value },
@@ -267,7 +274,7 @@ private fun AmountInput(text: String, onText: (String) -> Unit, error: Boolean, 
             textStyle = AmountStyles.hero.copy(color = if (error) MaterialTheme.colorScheme.error else kindColor, textAlign = TextAlign.Start),
             cursorBrush = SolidColor(kindColor),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-            modifier = Modifier.focusRequester(focus).width(androidx.compose.foundation.layout.IntrinsicSize.Min),
+            modifier = Modifier.bringIntoViewRequester(intoView).focusRequester(focus).onFocusChanged { focused = it.isFocused }.width(androidx.compose.foundation.layout.IntrinsicSize.Min),
             decorationBox = { inner ->
                 if (text.isEmpty()) Text("0", style = AmountStyles.hero, color = MaterialTheme.colorScheme.outline)
                 inner()

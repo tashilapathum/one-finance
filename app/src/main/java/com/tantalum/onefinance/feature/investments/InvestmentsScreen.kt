@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.investments
 
+import com.tantalum.onefinance.feature.common.FormSheet
 import com.tantalum.onefinance.feature.common.fadeEdges
 import com.tantalum.onefinance.core.designsystem.backdropSlice
 import androidx.compose.animation.core.animateDpAsState
@@ -11,8 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,9 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Lock
@@ -31,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -189,25 +185,22 @@ fun InvestmentSheet(
     var tag by remember { mutableStateOf(existing?.tag.orEmpty()) }
     var date by remember { mutableStateOf(existing?.startedAt?.toLocalDate() ?: LocalDate.now()) }
     val parsed = AmountParser.parse(amount)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding()
-            .padding(bottom = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(if (existing == null) R.string.new_investment else R.string.edit_investment), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(title, { title = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.title)) },
-                singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-            OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.amount_invested)) }, singleLine = true, prefix = { Text(formatter.symbol) },
-                textStyle = AmountStyles.row, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            OutlinedTextField(tag, { tag = it.take(24).replace(" ", "") }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.tag)) },
-                singleLine = true, prefix = { Text("#") })
-            OutlinedTextField(description, { description = it.take(200) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.started_on), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                DateChip(date) { date = it }
-            }
-            Button(onClick = { onSave(title, description, parsed ?: Money.ZERO, date.atTimeOf(System.currentTimeMillis()), tag) },
-                enabled = title.isNotBlank() && parsed != null, modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
+    FormSheet(onDismiss) {
+        Text(stringResource(if (existing == null) R.string.new_investment else R.string.edit_investment), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(title, { title = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.title)) },
+            singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+        OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.amount_invested)) }, singleLine = true, prefix = { Text(formatter.symbol) },
+            textStyle = AmountStyles.row, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(tag, { tag = it.take(24).replace(" ", "") }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.tag)) },
+            singleLine = true, prefix = { Text("#") })
+        OutlinedTextField(description, { description = it.take(200) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.started_on), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            DateChip(date) { date = it }
         }
+        Button(onClick = { onSave(title, description, parsed ?: Money.ZERO, date.atTimeOf(System.currentTimeMillis()), tag) },
+            enabled = title.isNotBlank() && parsed != null, modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
     }
 }
