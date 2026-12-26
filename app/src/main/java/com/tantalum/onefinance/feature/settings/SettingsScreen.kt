@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.settings
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -46,7 +47,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -110,8 +110,8 @@ fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
 
     val currentLang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-').ifEmpty { "system" }
 
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.settings)) }) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 40.dp)) {
+    AppScaffold(topBar = { BackTopBar(stringResource(R.string.settings)) }) { padding ->
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 40.dp)) {
             item {
                 if (!ui.isPro) Row(Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.sm)) {
                     com.tantalum.onefinance.core.designsystem.AppCard(Modifier.fillMaxWidth(), onClick = { nav.open(ProRoute) },

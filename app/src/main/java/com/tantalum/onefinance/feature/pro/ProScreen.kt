@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.pro
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,8 +59,8 @@ fun ProScreen(vm: ProViewModel = koinViewModel()) {
     val price by vm.price.collectAsStateWithLifecycle()
     val purchase by vm.purchase.collectAsStateWithLifecycle()
     val activity = androidx.activity.compose.LocalActivity.current
-    Scaffold(topBar = { BackTopBar("") }) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), start = Spacing.gutter, end = Spacing.gutter, bottom = 40.dp),
+    AppScaffold(topBar = { BackTopBar("") }) { padding ->
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), start = Spacing.gutter, end = Spacing.gutter, bottom = padding.calculateBottomPadding() + 40.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
             item {
                 Column(Modifier.fillMaxWidth().enterOnce(0), horizontalAlignment = Alignment.CenterHorizontally) {

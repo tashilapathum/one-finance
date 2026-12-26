@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.about
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,8 +41,8 @@ fun AboutScreen() {
     val context = LocalContext.current
     val shareText = stringResource(R.string.share_text)
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.about)) }) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 40.dp)) {
+    AppScaffold(topBar = { BackTopBar(stringResource(R.string.about)) }) { padding ->
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 40.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().padding(Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)))
@@ -73,7 +73,7 @@ private fun Link(text: String, onClick: () -> Unit) {
 
 @Composable
 fun LicensesScreen() {
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.open_source_licenses)) }) { padding ->
+    AppScaffold(topBar = { BackTopBar(stringResource(R.string.open_source_licenses)) }) { padding ->
         val libraries = produceLibraries()
         LibrariesContainer(libraries.value, Modifier.fillMaxSize(), contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
     }

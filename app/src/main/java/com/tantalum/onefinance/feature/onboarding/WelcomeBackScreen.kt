@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.onboarding
 
+import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,7 @@ fun WelcomeBackScreen(vm: WelcomeBackViewModel = koinViewModel()) {
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == 1
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = Spacing.md).weight(1f))

@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.app
 
+import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -41,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.tantalum.onefinance.R
 import com.tantalum.onefinance.core.designsystem.Motion
+import com.tantalum.onefinance.core.designsystem.navIndicatorColor
 import com.tantalum.onefinance.data.prefs.HomeTab
 import com.tantalum.onefinance.feature.about.AboutScreen
 import com.tantalum.onefinance.feature.about.LicensesScreen
@@ -146,7 +148,7 @@ fun MainScaffold(homeTab: HomeTab) {
         androidx.compose.foundation.layout.Row {
         if (wide && onTab) {
             androidx.compose.material3.NavigationRail(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = Color.Transparent,
                 modifier = Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars.only(
                     androidx.compose.foundation.layout.WindowInsetsSides.Vertical + androidx.compose.foundation.layout.WindowInsetsSides.Start)),
             ) {
@@ -156,7 +158,7 @@ fun MainScaffold(homeTab: HomeTab) {
                     androidx.compose.material3.NavigationRailItem(
                         selected = selected, onClick = { navigator.tab(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) }, label = { Text(stringResource(tab.label), maxLines = 1) },
-                        colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                        colors = androidx.compose.material3.NavigationRailItemDefaults.colors(indicatorColor = navIndicatorColor),
                     )
                 }
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
@@ -165,6 +167,7 @@ fun MainScaffold(homeTab: HomeTab) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             contentWindowInsets = WindowInsets(0),
+            containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = onTab && !wide,
@@ -173,7 +176,7 @@ fun MainScaffold(homeTab: HomeTab) {
                     exit = androidx.compose.animation.shrinkVertically(Motion.exit(200), shrinkTowards = androidx.compose.ui.Alignment.Top) +
                         androidx.compose.animation.fadeOut(Motion.exit(Motion.QUICK)),
                 ) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    NavigationBar(containerColor = Color.Transparent) {
                         tabs.forEach { tab ->
                             val selected = destination?.hierarchy?.any { it.hasRoute(tab.type) } == true
                             NavigationBarItem(
@@ -181,7 +184,7 @@ fun MainScaffold(homeTab: HomeTab) {
                                 onClick = { navigator.tab(tab.route) },
                                 icon = { Icon(tab.icon, contentDescription = null) },
                                 label = { Text(stringResource(tab.label), maxLines = 1) },
-                                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                                colors = NavigationBarItemDefaults.colors(indicatorColor = navIndicatorColor),
                             )
                         }
                     }

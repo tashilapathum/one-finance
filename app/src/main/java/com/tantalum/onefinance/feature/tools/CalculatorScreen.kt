@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.tools
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +88,7 @@ fun CalculatorScreen() {
             else -> if (expr.length < 40) expr + k else expr
         }
     }
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.calculator)) }) { padding ->
+    AppScaffold(topBar = { BackTopBar(stringResource(R.string.calculator)) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().navigationBarsPadding().padding(Spacing.gutter)) {
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.End) {
                 Text(expr.replace("−", " − ").replace("+", " + ").replace("×", " × ").replace("÷", " ÷ ").ifEmpty { "0" },

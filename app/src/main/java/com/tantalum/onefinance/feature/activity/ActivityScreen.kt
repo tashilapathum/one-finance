@@ -1,15 +1,14 @@
 package com.tantalum.onefinance.feature.activity
 
+import com.tantalum.onefinance.core.designsystem.SwipeDeleteBackground
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,7 +21,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
@@ -34,14 +32,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -78,21 +73,19 @@ fun ActivityScreen(vm: ActivityViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var entry by remember { mutableStateOf<EntryRequest?>(null) }
     var filtersOpen by remember { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val deleted = stringResource(R.string.entry_deleted)
     val undo = stringResource(R.string.undo)
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+    AppScaffold(
         topBar = {
-            TabTopBar(stringResource(R.string.tab_activity), scroll) {
+            TabTopBar(stringResource(R.string.tab_activity)) {
                 IconButton(onClick = { filtersOpen = true }) {
                     BadgedBox(badge = { if (state.filters.active) Badge() }) { Icon(Icons.Rounded.FilterList, stringResource(R.string.filters)) }
                 }
             }
         },
     ) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 24.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp)) {
             item(key = "search") {
                 SearchField(state.filters.query, vm::setQuery, Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.sm))
             }
@@ -169,7 +162,7 @@ private fun DayHeader(date: LocalDate, net: com.tantalum.onefinance.core.money.M
         else -> Formats.formatDate(date)
     }
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+        Modifier.fillMaxWidth()
             .padding(start = Spacing.gutter, end = Spacing.gutter, top = Spacing.lg, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -185,12 +178,8 @@ private fun SwipeRow(@Suppress("UNUSED_PARAMETER") tx: Transaction, onDelete: ()
     SwipeToDismissBox(
         state = dismiss, modifier = modifier, enableDismissFromStartToEnd = false,
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
-        backgroundContent = {
-            Box(Modifier.fillMaxSize().background(FinanceTheme.colors.expenseContainer).padding(horizontal = Spacing.gutter), contentAlignment = Alignment.CenterEnd) {
-                Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete), tint = FinanceTheme.colors.expense)
-            }
-        },
-    ) { Box(Modifier.background(MaterialTheme.colorScheme.background)) { content() } }
+        backgroundContent = { SwipeDeleteBackground(dismiss) },
+    ) { content() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

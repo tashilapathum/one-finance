@@ -1,7 +1,9 @@
 package com.tantalum.onefinance.feature.investments
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
+import com.tantalum.onefinance.feature.common.fadeEdges
+import com.tantalum.onefinance.core.designsystem.backdropSlice
+import androidx.compose.animation.core.animateDpAsState
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,9 +33,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,26 +79,22 @@ fun InvestmentsScreen(vm: InvestmentsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     var adding by remember { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = { TabTopBar(stringResource(R.string.investments), scroll) },
+    AppScaffold(
+        topBar = { TabTopBar(stringResource(R.string.investments)) },
         floatingActionButton = {
             PrimaryFab(stringResource(R.string.new_investment), if (state.canAdd) Icons.Rounded.Add else Icons.Rounded.Lock,
                 onClick = { if (state.canAdd) adding = true else nav.open(ProRoute) })
         },
     ) { padding ->
         val list = rememberLazyListState()
-        // The filter row pins under the top bar; once pinned it takes the bar's scrolled colour so the two read as one.
-        val pinned by remember { derivedStateOf { list.firstVisibleItemIndex >= 1 } }
-        val pinnedColor by animateColorAsState(
-            if (pinned) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background,
-            Motion.standard(), label = "filters-bg")
+        // Cards dissolve under the top bar until the filter row pins there and hides them itself.
+        val scrollingOff by remember { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset > 0 } }
+        val topFade by animateDpAsState(if (scrollingOff) 16.dp else 0.dp, Motion.standard(), label = "top-fade")
         LazyColumn(
             state = list,
-            modifier = Modifier.padding(top = padding.calculateTopPadding()),
-            contentPadding = PaddingValues(bottom = 120.dp),
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).fadeEdges(topFade = topFade),
+            contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 120.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (state.items.isNotEmpty() || state.tag != null) {
@@ -121,7 +116,7 @@ fun InvestmentsScreen(vm: InvestmentsViewModel = koinViewModel()) {
                     }
                 }
                 stickyHeader(key = "sort") {
-                    LazyRow(Modifier.fillMaxWidth().background(pinnedColor).padding(vertical = Spacing.xs),
+                    LazyRow(Modifier.fillMaxWidth().backdropSlice().padding(vertical = Spacing.xs),
                         contentPadding = PaddingValues(horizontal = Spacing.gutter), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         items(InvestmentSort.entries) { s ->
                             FilterChip(state.sort == s, { vm.setSort(s) }, { Text(stringResource(s.label())) })

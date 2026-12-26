@@ -1,5 +1,8 @@
 package com.tantalum.onefinance.core.designsystem
 
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -312,6 +315,21 @@ fun rememberFreshSwipeState(): androidx.compose.material3.SwipeToDismissBoxState
         androidx.compose.material3.SwipeToDismissBoxState(
             androidx.compose.material3.SwipeToDismissBoxValue.Settled, positionalThreshold = { it * 0.4f },
         )
+    }
+}
+
+/** Red delete layer behind a swiped row, drawn only where the row has moved away, so rows can be transparent. */
+@Composable
+fun SwipeDeleteBackground(state: androidx.compose.material3.SwipeToDismissBoxState) {
+    Box(
+        Modifier.fillMaxSize().drawWithContent {
+            // requireOffset() throws until the row has been laid out; nothing is uncovered then.
+            val offset = runCatching { state.requireOffset() }.getOrDefault(0f)
+            if (offset < 0f) clipRect(left = size.width + offset) { this@drawWithContent.drawContent() }
+        }.background(FinanceTheme.colors.expenseContainer).padding(horizontal = Spacing.gutter),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Icon(Icons.Rounded.DeleteOutline, androidx.compose.ui.res.stringResource(com.tantalum.onefinance.R.string.delete), tint = FinanceTheme.colors.expense)
     }
 }
 

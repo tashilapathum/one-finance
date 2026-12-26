@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.accounts
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,9 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,13 +68,11 @@ fun AccountsScreen(vm: AccountsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     var creating by remember { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(vm) { vm.created.collect { nav.open(AccountDetailRoute(it)) } }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = { TabTopBar(stringResource(R.string.tab_accounts), scroll) },
+    AppScaffold(
+        topBar = { TabTopBar(stringResource(R.string.tab_accounts)) },
         floatingActionButton = {
             PrimaryFab(
                 label = stringResource(R.string.new_account),
@@ -86,7 +82,7 @@ fun AccountsScreen(vm: AccountsViewModel = koinViewModel()) {
         },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding(), bottom = 120.dp),
+            contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 120.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item(key = "net") {

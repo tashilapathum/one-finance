@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.investments
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,13 +73,13 @@ fun InvestmentDetailScreen(id: Long, vm: InvestmentDetailViewModel = koinViewMod
     LaunchedEffect(state.loading, inv) { if (!state.loading && inv == null) nav.back() }
     if (inv == null) return
 
-    Scaffold(topBar = {
+    AppScaffold(topBar = {
         BackTopBar(inv.title) {
             IconButton(onClick = { editing = true }) { Icon(Icons.Rounded.Edit, stringResource(R.string.edit)) }
             IconButton(onClick = { dialog = "delete" }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
         }
     }) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 32.dp, start = Spacing.gutter, end = Spacing.gutter),
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp, start = Spacing.gutter, end = Spacing.gutter),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             item(key = "stats") {
                 AppCard(Modifier.fillMaxWidth().enterOnce(0)) {

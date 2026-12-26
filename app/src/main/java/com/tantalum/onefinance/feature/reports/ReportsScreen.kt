@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.reports
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
@@ -24,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -64,8 +64,8 @@ import java.util.Locale
 @Composable
 fun ReportsScreen(vm: ReportsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    Scaffold(topBar = { BackTopBar(stringResource(R.string.reports)) }) { padding ->
-        LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding(), bottom = 32.dp),
+    AppScaffold(topBar = { BackTopBar(stringResource(R.string.reports)) }) { padding ->
+        LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             item(key = "kind") {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

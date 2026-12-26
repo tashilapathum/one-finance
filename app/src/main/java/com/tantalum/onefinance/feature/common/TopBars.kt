@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.common
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
@@ -12,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,7 +24,7 @@ import com.tantalum.onefinance.navigation.SettingsRoute
 /** Top bar for the five tab roots: title + screen actions + Settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TabTopBar(title: String, scroll: TopAppBarScrollBehavior? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TabTopBar(title: String, actions: @Composable RowScope.() -> Unit = {}) {
     val nav = LocalNavigator.current
     TopAppBar(
         title = {
@@ -38,23 +38,19 @@ fun TabTopBar(title: String, scroll: TopAppBarScrollBehavior? = null, actions: @
             actions()
             IconButton(onClick = { nav.open(SettingsRoute) }) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings)) }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        scrollBehavior = scroll,
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
     )
 }
 
 /** Top bar for pushed screens: back arrow + title + actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackTopBar(title: String, scroll: TopAppBarScrollBehavior? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun BackTopBar(title: String, actions: @Composable RowScope.() -> Unit = {}) {
     val nav = LocalNavigator.current
     TopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = { IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
         actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        scrollBehavior = scroll,
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
     )
 }

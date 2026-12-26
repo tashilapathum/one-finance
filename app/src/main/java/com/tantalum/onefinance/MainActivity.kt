@@ -36,6 +36,8 @@ class MainActivity : AppCompatActivity() {
         val splash = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // No system scrim behind 3-button navigation: the backdrop runs to the edge.
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         splash.setKeepOnScreenCondition { root.settings.value == null || root.startup.value == StartupState.Loading }
         ProcessLifecycleOwner.get().lifecycle.addObserver(lockObserver)
         handleEntryIntent(intent)

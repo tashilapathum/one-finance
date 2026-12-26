@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.quicklist
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -101,7 +101,7 @@ fun QuickListScreen(vm: QuickListViewModel = koinViewModel()) {
     var editing by remember { mutableStateOf<QuickItem?>(null) }
     val removed = stringResource(R.string.item_removed)
     val undo = stringResource(R.string.undo)
-    Scaffold(
+    AppScaffold(
         topBar = { BackTopBar(stringResource(R.string.quick_list)) },
         floatingActionButton = {
             PrimaryFab(stringResource(R.string.add_item), if (state.canAdd) Icons.Rounded.Add else Icons.Rounded.Lock, {
@@ -109,7 +109,7 @@ fun QuickListScreen(vm: QuickListViewModel = koinViewModel()) {
             })
         },
     ) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 120.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 120.dp)) {
             item { Text(stringResource(R.string.quick_list_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.sm)) }
             if (state.items.isEmpty()) item { EmptyState(Icons.Rounded.Bolt, stringResource(R.string.quick_hint_title), stringResource(R.string.quick_hint_body)) }

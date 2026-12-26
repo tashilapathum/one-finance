@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.lock
 
+import androidx.compose.ui.graphics.Color
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +54,7 @@ fun LockScreen(pinHash: String, pinSalt: String, biometric: Boolean, onUnlock: (
     fun bio() { (context as? FragmentActivity)?.let { showBiometricPrompt(it, title, usePin, onUnlock) } }
     LaunchedEffect(Unit) { if (canBio) bio() }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             IconBadge(Icons.Rounded.Lock, MaterialTheme.colorScheme.primary, size = 56.dp)
             Spacer(Modifier.height(20.dp))

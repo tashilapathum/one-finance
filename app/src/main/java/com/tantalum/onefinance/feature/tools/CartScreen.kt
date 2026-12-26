@@ -1,6 +1,8 @@
 package com.tantalum.onefinance.feature.tools
 
-import androidx.compose.foundation.background
+import com.tantalum.onefinance.core.designsystem.SwipeDeleteBackground
+import androidx.compose.ui.graphics.Color
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ShoppingCart
@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -78,7 +77,7 @@ fun CartScreen(vm: CartViewModel = koinViewModel()) {
     val shopping = stringResource(R.string.shopping)
     val logged = stringResource(R.string.logged_expense)
 
-    Scaffold(
+    AppScaffold(
         topBar = {
             BackTopBar(stringResource(R.string.shopping_cart)) {
                 if (state.items.isNotEmpty()) IconButton({ confirmClear = true }) { Icon(Icons.Rounded.DeleteSweep, stringResource(R.string.clear_list)) }
@@ -89,7 +88,7 @@ fun CartScreen(vm: CartViewModel = koinViewModel()) {
                 Modifier.padding(bottom = if (state.items.isNotEmpty()) 96.dp else 0.dp))
         },
         bottomBar = {
-            if (state.items.isNotEmpty()) Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            if (state.items.isNotEmpty()) Surface(color = Color.Transparent) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.gutter, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -114,14 +113,10 @@ fun CartScreen(vm: CartViewModel = koinViewModel()) {
                 SwipeToDismissBox(
                     swipe, modifier = Modifier.animateItem(), enableDismissFromStartToEnd = false,
                     onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) vm.delete(item, removed, undo) },
-                    backgroundContent = {
-                        Box(Modifier.fillMaxSize().background(FinanceTheme.colors.expenseContainer).padding(horizontal = Spacing.gutter), contentAlignment = Alignment.CenterEnd) {
-                            Icon(Icons.Rounded.DeleteOutline, null, tint = FinanceTheme.colors.expense)
-                        }
-                    },
+                    backgroundContent = { SwipeDeleteBackground(swipe) },
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).clickable { editing = item }
+                        Modifier.fillMaxWidth().clickable { editing = item }
                             .padding(start = Spacing.sm, end = Spacing.gutter, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

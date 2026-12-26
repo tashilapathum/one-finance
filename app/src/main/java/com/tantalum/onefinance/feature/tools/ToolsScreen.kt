@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.tools
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,10 +54,10 @@ fun ToolsScreen(vm: ToolsViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     val f = LocalMoneyFormatter.current
-    Scaffold(topBar = { TabTopBar(stringResource(R.string.tab_tools)) }) { padding ->
+    AppScaffold(topBar = { TabTopBar(stringResource(R.string.tab_tools)) }) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(160.dp),
-            contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.sm, bottom = 32.dp),
+            contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.sm, bottom = padding.calculateBottomPadding() + 32.dp),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item {

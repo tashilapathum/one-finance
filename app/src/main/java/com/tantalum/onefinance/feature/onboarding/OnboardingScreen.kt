@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.onboarding
 
+import androidx.compose.ui.graphics.Color
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -85,7 +86,7 @@ fun OnboardingScreen(vm: OnboardingViewModel = koinViewModel()) {
     val scope = rememberCoroutineScope()
     val onSetup = pager.currentPage == pages.size
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = Spacing.md).weight(1f))

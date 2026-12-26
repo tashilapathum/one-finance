@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.wallet
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -37,13 +38,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +55,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,23 +99,21 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
     var fabOpen by rememberSaveable { mutableStateOf(false) }
     var entry by remember { mutableStateOf<EntryRequest?>(null) }
     var editBalance by remember { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val haptic = LocalHapticFeedback.current
     val addedText = stringResource(R.string.quick_added)
     val undoText = stringResource(R.string.undo)
     val adjustNote = stringResource(R.string.balance_adjusted)
 
     Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        AppScaffold(
             topBar = {
-                TabTopBar(stringResource(R.string.tab_wallet), scroll) {
+                TabTopBar(stringResource(R.string.tab_wallet)) {
                     IconButton(onClick = { nav.open(ReportsRoute) }) { Icon(Icons.Rounded.BarChart, stringResource(R.string.reports)) }
                 }
             },
         ) { padding ->
             LazyColumn(
-                contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 120.dp),
+                contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 120.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 item(key = "balance") {

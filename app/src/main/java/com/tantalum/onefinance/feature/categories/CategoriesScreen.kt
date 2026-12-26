@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.categories
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -106,13 +106,13 @@ fun CategoriesScreen(vm: CategoriesViewModel = koinViewModel()) {
     var editing by remember { mutableStateOf<Category?>(null) }
     val removed = stringResource(R.string.category_removed)
     val undo = stringResource(R.string.undo)
-    Scaffold(
+    AppScaffold(
         topBar = { BackTopBar(stringResource(R.string.categories)) },
         floatingActionButton = { PrimaryFab(stringResource(R.string.new_category), Icons.Rounded.Add, {
             editing = Category(0, "", CategoryPalette[rows.size % CategoryPalette.size].toArgb(), rows.size)
         }) },
     ) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 120.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 120.dp)) {
             item { Text(stringResource(R.string.categories_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.sm)) }
             itemsIndexed(rows, key = { _, r -> r.category.id }) { i, row ->

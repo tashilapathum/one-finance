@@ -132,11 +132,16 @@ fun OneFinanceTheme(
         ThemeMode.DARK -> true
     }
     val context = LocalContext.current
-    val scheme: ColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> DarkColors
-        else -> LightColors
+    // Remembered because dynamic schemes are new, unequal instances on every call, which would restart
+    // the cross-fade each frame. The configuration changes when the wallpaper palette does.
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val scheme: ColorScheme = androidx.compose.runtime.remember(dynamicColor, dark, context, configuration) {
+        when {
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dark -> DarkColors
+            else -> LightColors
+        }
     }
     // Status/navigation bar icons follow the app theme, not the system theme.
     val view = androidx.compose.ui.platform.LocalView.current

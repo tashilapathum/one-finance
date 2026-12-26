@@ -1,5 +1,7 @@
 package com.tantalum.onefinance.feature.tools
 
+import androidx.compose.ui.graphics.Color
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +41,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -98,13 +99,13 @@ fun BillsScreen(vm: BillsViewModel = koinViewModel()) {
     val undo = stringResource(R.string.undo)
     val logged = stringResource(R.string.logged_expense)
 
-    Scaffold(
+    AppScaffold(
         topBar = { Column { BackTopBar(stringResource(R.string.bills)); Tabs(tab, listOf(stringResource(R.string.to_pay) + " · ${due.size}", stringResource(R.string.paid))) { tab = it } } },
         floatingActionButton = { PrimaryFab(stringResource(R.string.add_bill), Icons.Rounded.Add, { editing = newBill() }) },
     ) { padding ->
         AnimatedContent(tab, label = "bills-tab", transitionSpec = { Motion.fadeThrough() }) { t ->
             val list = if (t == 0) due else paid
-            LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.md, bottom = 120.dp),
+            LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.md, bottom = padding.calculateBottomPadding() + 120.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 if (list.isEmpty()) item {
                     EmptyState(if (t == 0) Icons.Rounded.TaskAlt else Icons.AutoMirrored.Rounded.ReceiptLong,
@@ -219,7 +220,7 @@ fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
 
 @Composable
 private fun Tabs(selected: Int, titles: List<String>, onSelect: (Int) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = selected, containerColor = MaterialTheme.colorScheme.background) {
+    PrimaryTabRow(selectedTabIndex = selected, containerColor = Color.Transparent) {
         titles.forEachIndexed { i, t -> Tab(selected == i, { onSelect(i) }, text = { Text(t) }) }
     }
 }
@@ -239,7 +240,7 @@ fun LoansScreen(vm: LoansViewModel = koinViewModel()) {
     val lent = Money(open.filter { it.direction == LoanDirection.LENT }.sumOf { it.amount.minor })
     val owe = Money(open.filter { it.direction == LoanDirection.BORROWED }.sumOf { it.amount.minor })
 
-    Scaffold(
+    AppScaffold(
         topBar = { Column { BackTopBar(stringResource(R.string.loans)); Tabs(tab, listOf(stringResource(R.string.lent_x, f.format(lent)), stringResource(R.string.borrowed_x, f.format(owe)))) { tab = it } } },
         floatingActionButton = { PrimaryFab(stringResource(R.string.add_loan), Icons.Rounded.Add, {
             editing = Loan(0, direction, "", Money.ZERO, LocalDate.now(), null, false, null, "")
@@ -247,7 +248,7 @@ fun LoansScreen(vm: LoansViewModel = koinViewModel()) {
     ) { padding ->
         AnimatedContent(tab, label = "loan-tab", transitionSpec = { Motion.fadeThrough() }) { t ->
             val list = loans.filter { it.direction == (if (t == 0) LoanDirection.LENT else LoanDirection.BORROWED) }
-            LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.md, bottom = 120.dp),
+            LazyColumn(contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.md, bottom = padding.calculateBottomPadding() + 120.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 if (list.isEmpty()) item {
                     EmptyState(Icons.Rounded.Handshake, stringResource(if (t == 0) R.string.no_lent else R.string.no_borrowed), stringResource(R.string.loans_empty_body))

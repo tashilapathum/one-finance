@@ -1,5 +1,28 @@
 package com.tantalum.onefinance
 
+import org.junit.Assume.assumeTrue
+import com.tantalum.onefinance.data.prefs.ThemeMode
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.MaterialTheme
+import android.os.Build
+import com.tantalum.onefinance.feature.common.AppScaffold
+import com.tantalum.onefinance.core.designsystem.rememberFreshSwipeState
+import com.tantalum.onefinance.core.designsystem.SwipeDeleteBackground
+import com.tantalum.onefinance.core.designsystem.AppBackdrop
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.runtime.getValue
@@ -45,5 +68,43 @@ class ComponentsTest {
         rule.onNodeWithContentDescription("Add entry").performClick()
         rule.onNodeWithText("Expense").assertIsDisplayed().performClick()
         assertEquals("expense", picked)
+    }
+
+    @Test fun appScaffoldShowsBarContentAndFab() {
+        rule.setContent {
+            OneFinanceTheme { AppBackdrop {
+                AppScaffold(topBar = { Text("bar") }, floatingActionButton = { Text("fab") }) { padding -> Text("body", Modifier.padding(padding)) }
+            } }
+        }
+        listOf("bar", "body", "fab").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    @Test fun deleteBackgroundIsInvisibleAtRest() {
+        rule.setContent {
+            OneFinanceTheme {
+                val state = rememberFreshSwipeState()
+                SwipeToDismissBox(state, backgroundContent = { SwipeDeleteBackground(state) },
+                    modifier = Modifier.testTag("row").background(Color.White)) { Box(Modifier.fillMaxWidth().height(56.dp)) }
+            }
+        }
+        val pixels = rule.onNodeWithTag("row").captureToImage().toPixelMap()
+        for (x in 0 until pixels.width step 4) assertEquals(Color.White, pixels[x, pixels.height / 2])
+    }
+
+    /** The cross-fade must finish even though dynamic schemes are new instances each time they are built. */
+    @Test fun wallpaperColoursTakeEffectWhenSwitchedOn() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        var dynamic by mutableStateOf(false)
+        var expected = Color.Unspecified
+        var shown = Color.Unspecified
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            expected = dynamicLightColorScheme(LocalContext.current).tertiary
+            OneFinanceTheme(ThemeMode.LIGHT, dynamicColor = dynamic) { shown = MaterialTheme.colorScheme.tertiary }
+        }
+        rule.mainClock.advanceTimeBy(100)
+        rule.runOnUiThread { dynamic = true }
+        rule.mainClock.advanceTimeBy(1_000)
+        assertEquals(expected, shown)
     }
 }

@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.app
 
+import androidx.compose.ui.graphics.Color
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tantalum.onefinance.R
+import com.tantalum.onefinance.core.designsystem.AppBackdrop
 import com.tantalum.onefinance.core.designsystem.IconBadge
 import com.tantalum.onefinance.core.designsystem.LocalMoneyFormatter
 import com.tantalum.onefinance.core.designsystem.Motion
@@ -100,9 +102,9 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
                     else -> Gate.MAIN
                 }
             }
-            AnimatedContent(gate, label = "gate", transitionSpec = { Motion.fadeThrough() }) { g ->
+            AppBackdrop { AnimatedContent(gate, label = "gate", transitionSpec = { Motion.fadeThrough() }) { g ->
                 when (g) {
-                    Gate.LOADING -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+                    Gate.LOADING -> Surface(Modifier.fillMaxSize(), color = Color.Transparent) {}
                     Gate.MIGRATING -> MigratingScreen()
                     Gate.FAILED -> MigrationFailedScreen((startup as? StartupState.MigrationFailed)?.message.orEmpty(), vm::start, vm::latestBackup)
                     Gate.ONBOARDING -> OnboardingScreen()
@@ -110,7 +112,7 @@ fun AppRoot(vm: RootViewModel, onExit: () -> Unit) {
                     Gate.WELCOME_BACK -> WelcomeBackScreen()
                     Gate.MAIN -> Main(s.homeTab, s.confirmExit, onExit, vm)
                 }
-            }
+            } }
         }
     }
 }
@@ -154,7 +156,7 @@ private fun SnackbarBridge(bus: UndoBus) {
 private fun MigratingScreen() {
     val t = rememberInfiniteTransition(label = "m")
     val pulse by t.animateFloat(0.92f, 1.06f, infiniteRepeatable(tween(900, easing = Motion.Standard), RepeatMode.Reverse), label = "p")
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.systemBarsPadding().padding(Spacing.xxl), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.graphicsLayer { scaleX = pulse; scaleY = pulse }) { IconBadge(Icons.Rounded.AutoAwesome, MaterialTheme.colorScheme.primary, size = 72.dp) }
             Spacer(Modifier.height(Spacing.xl))
@@ -170,7 +172,7 @@ private fun MigratingScreen() {
 @Composable
 private fun MigrationFailedScreen(message: String, onRetry: () -> Unit, backup: () -> File?) {
     val context = LocalContext.current
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.systemBarsPadding().padding(Spacing.xxl), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             IconBadge(Icons.Rounded.SyncProblem, MaterialTheme.colorScheme.error, size = 72.dp)
             Spacer(Modifier.height(Spacing.xl))

@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.accounts
 
+import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,10 +31,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,17 +75,15 @@ fun AccountDetailScreen(id: Long, vm: AccountDetailViewModel = koinViewModel(key
     var editing by remember { mutableStateOf(false) }
     var settingBalance by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val adjustNote = stringResource(R.string.balance_adjusted)
 
     LaunchedEffect(state.deleted) { if (state.deleted && !state.loading) nav.back() }
     if (account == null) return
     val walletId = state.otherAccounts.firstOrNull { it.isWallet }?.id
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+    AppScaffold(
         topBar = {
-            BackTopBar(account.name, scroll) {
+            BackTopBar(account.name) {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.more)) }
                 DropdownMenu(menu, { menu = false }) {
                     if (!account.isWallet) DropdownMenuItem({ Text(stringResource(R.string.edit_account)) }, { menu = false; editing = true },
@@ -100,7 +96,7 @@ fun AccountDetailScreen(id: Long, vm: AccountDetailViewModel = koinViewModel(key
             }
         },
     ) { padding ->
-        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 32.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp)) {
             item(key = "head") {
                 Column(Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.md).enterOnce(0)) {
                     Text(stringResource(R.string.balance), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

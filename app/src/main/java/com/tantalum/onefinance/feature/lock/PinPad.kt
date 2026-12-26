@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.feature.lock
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -81,7 +82,7 @@ fun PinPad(onDigit: (Char) -> Unit, onDelete: () -> Unit, onBiometric: (() -> Un
 private fun PadKey(onClick: () -> Unit, plain: Boolean = false, content: @Composable () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Surface(onClick = onClick, shape = CircleShape, interactionSource = interaction,
-        color = if (plain) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (plain) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.size(76.dp).pressScale(interaction, 0.92f)) {
         Box(contentAlignment = Alignment.Center) { content() }
     }
