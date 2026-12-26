@@ -1,5 +1,10 @@
 package com.tantalum.onefinance
 
+import com.tantalum.onefinance.feature.about.AboutScreen
+import com.tantalum.onefinance.app.LocalNavigator
+import com.tantalum.onefinance.app.AppNavigator
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.CompositionLocalProvider
 import org.junit.Assume.assumeTrue
 import com.tantalum.onefinance.data.prefs.ThemeMode
 import androidx.compose.ui.platform.LocalContext
@@ -106,5 +111,12 @@ class ComponentsTest {
         rule.runOnUiThread { dynamic = true }
         rule.mainClock.advanceTimeBy(1_000)
         assertEquals(expected, shown)
+    }
+
+    @Test fun aboutScreenOpens() {
+        rule.setContent {
+            CompositionLocalProvider(LocalNavigator provides AppNavigator(rememberNavController())) { OneFinanceTheme { AboutScreen() } }
+        }
+        rule.onNodeWithText("One Finance").assertIsDisplayed()
     }
 }
