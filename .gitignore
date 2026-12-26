@@ -12,3 +12,6 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Planning, QA and decision notes stay local
+/docs/

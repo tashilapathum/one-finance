@@ -2,117 +2,103 @@
 
 [![Get it on Google Play](https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg)](https://play.google.com/store/apps/details?id=com.tantalum.onefinance)
 
-**One Finance** is a personal finance app designed for on-the-go use. You can add your daily incomes, expenses, and other transactions with just a few clicks. One Finance is a feature-rich offline logger for your daily transactions.
+**One Finance** is a personal ledger for the cash in your wallet and the money in your accounts.
+Logging an entry takes two taps, everything stays on your phone, and the app is available in
+English and Sinhala.
 
-The features of One Finance are designed to match your real-life experiences. Download and see if it really is!
+## 💵 Wallet
+The wallet is the cash you actually carry. You have one wallet, plus as many accounts as you need.
 
-Or just read the features:
+* Add an expense or an income in two taps: type the amount, tap Save
+* Optional category, date, note and suggestions from what you typed before
+* Quick list: log your everyday expenses (tea, bus fare) with a single tap
+* Today, this week and this month: income, spending, budget left and the biggest expense
+* Tap the balance to set it to what you counted; the difference is an adjustment, not spending
 
-## 💵 **Wallet**
+## 🏦 Accounts
+* Bank accounts, cards and savings, each with its own history
+* Deposit, pay, withdraw to the wallet, or transfer between accounts
+* Net worth across everything
 
-This is the main page of the app. The wallet shows the balance of your physical wallet so you don’t have to check it all the time. You have only one actual wallet, so there are no multiple wallets like in some apps. Instead, there are multiple accounts.
+## 📃 Activity
+* Every entry from every account, grouped by day
+* Search descriptions, categories and amounts
+* Filter by type, date (today, yesterday, this or last week or month) and category; sort by date or amount
+* Tap to edit, swipe to delete, and undo either
 
-Using the Wallet page, you can:
+## 📈 Investments
+* What you put in, what it's worth now, profit and how long you've held it
+* Add funds, add returns and notes, with a full timeline
+* Tags and sorting (most profitable, highest value, longest held)
 
-*  Add transactions with 2 taps
-*  Add incomes
-*  Add expenses with categories
-*  Optionally choose a category
-*  Transfer money to your accounts
-*  Add expenses with just 1 tap from the Quick List
-*  See ‘Today’, ‘This week’ and ‘This month’ reports
-*  Tap the balance to edit manually
+## 📊 Reports
+* Daily, weekly and monthly, going back as far as you like
+* Comparison with the previous period, budget used, spending chart and a breakdown by category
 
-## 🏦 **Account Manager**
+## ⚒️ Tools
+* **Bills**: due and paid, monthly repeats, reminders, optionally logged as an expense when paid
+* **Shopping list**: tick items as they go in the basket, then log the ticked total as one expense
+* **Loans**: money you lent or borrowed, with a pay-back date
+* **Calculator**: turn the result straight into an expense
+* **Categories** with any colour, and the **Quick list** editor
 
-You can add multiple accounts and switch between them. These accounts can be your real-life bank accounts or just for managing different kinds of expenses/incomes.
-
-*  Switch between accounts with 1 tap
-*  See all transactions of each account
-*  Add payments directly from accounts
-*  Transfer money between accounts
-
-## 📃 **Transaction History**
-
-This page lists all your incomes, expenses, deposits, and withdrawals.
-
-*  Search and edit transaction amount, description, category, or date
-*  Filter by date: Today, Yesterday, This week, or Last week
-*  Filter by type: Income or Expense
-*  Filter by category
-*  Sort by date or amount
-
-## 📈 **Investments**
-
-Manage and monitor all your investments in one place.
-
-*  Add invested amounts and return values
-*  Calculate profit automatically
-*  Add special notes
-*  See investment history
-*  Group similar investments by tags
-*  Sort investments by most profitable, return value, invested amount, or longest time period
-
-## ❇️ **Categories**
-
-Categories are optional for quick logging. You can always choose or edit the category later.
-
-*  Add as many categories as you want
-*  Choose *any* color
-*  Adjust color transparency
-*  Use the built-in color picker
-*  View spending per category in a pie chart
-
-## 📊 **Reports**
-
-Access Daily, Weekly, and Monthly reports:
-
-*  Total income and expenses with a chart
-*  Income vs. expense comparison with previous period
-*  Total budget and remaining budget
-*  Item with the highest expense
-*  View reports from a specific day
-
-## ⚒️ **Tools**
-
-Extra tools to make your life easier:
-
-*  **Shopping Cart**: Jot down your shopping list
-*  **Bills**: Track paid and due bills, add to your calendar
-*  **Loans**: Track borrowed or lent money
-*  **Calculator**: Do basic math quickly
-*  **Quick List**: Save common expenses for 1-tap adding
-
-## ⚙️ **Customization**
-
-Personalize One Finance:
-
-*  Dark and light modes
-*  Set a PIN
-*  Change home page
-*  Allow or restrict negative balance
-
-Download the app from [Google Play](https://play.google.com/store/apps/details?id=com.tantalum.onefinance)
-
+## ⚙️ Settings
+* Light, dark or system theme, optional wallpaper colours, English or සිංහල
+* App lock with a PIN and fingerprint or face unlock
+* Daily reminder and bill/loan reminders
+* Backup and restore to a file, export to a spreadsheet (CSV)
+* A home-screen widget with your balance and one-tap Expense / Income
 
 ---
 
+## Technical details
 
-## Technical Details
+Version 2.0 is a ground-up rewrite of the 1.x Java/XML app, which I wrote years ago while learning
+Android. It keeps the data of everyone upgrading.
 
-This is one of the oldest apps I've developed years ago back when I was starting Android development. I decided to make this open source despite being absolutely plagued with bad code, so someone could at least use this as an example for bad coding practices. Here are some
-of the issues:
-- Sphegatti code
-- Redundant methods
-- Duplicate classes and layouts
-- Lack of use of constants
-- Lack of basic concepts such as inheritance and encapsulation
-- Multiple databases instead of tables
-- String concatenation
-- An unhealthy amount of third party libraries
+| | |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3, custom design system (`core/designsystem`) |
+| Architecture | MVVM with unidirectional data flow: `ViewModel` + `StateFlow<UiState>` |
+| DI | Koin |
+| Data | One Room database (`one_finance.db`), DataStore for preferences |
+| Navigation | Navigation Compose with type-safe routes |
+| Background | WorkManager (reminders), Glance (widget) |
+| Billing | Google Play Billing 9 (one-time Pro unlock) |
+| Build | AGP 9.5, Kotlin 2.5, KSP, version catalog |
 
-Let me know if I missed anything.
+```
+app/src/main/java/com/tantalum/onefinance/
+├── core/         money (Money, parser, formatter), time, security, designsystem
+├── data/         db (entities, DAOs), prefs, repository, legacy (1.x importer), backup, billing
+├── domain/       models and period summaries
+├── feature/      one package per screen: wallet, activity, accounts, investments, tools, reports, …
+├── navigation/   routes
+├── notifications/, widget/, di/, app/ (shell, startup gates, undo bus)
+```
 
-Feel free to open a pull request if you decided fix this unholy code.
+**Money** is stored as `Long` minor units. Every transaction is a signed delta on one account, and
+balances are derived (`SUM`). Transfers are two linked rows, and manual corrections are
+`ADJUSTMENT` rows.
 
-Godspeed.
+**Upgrading from 1.x.** 1.x stored its data in seven separate Room databases, with amounts as
+locale-formatted strings and lists joined with `###`, `~~~` and `,,,`. On the first launch of 2.0,
+`data/legacy/LegacyImporter` does the following:
+1. Copies those files aside.
+2. Maps every table and preference into the new schema.
+3. Writes everything in one transaction.
+4. Checks that every account balance equals the 1.x balance.
+5. Only then removes the originals.
+
+The mapping is unit-tested against data captured from a real 1.2.0 install
+(`app/src/test/resources/legacy`).
+
+### Build and test
+
+```bash
+./gradlew assembleDebug          # debug build, package com.tantalum.onefinance.debug
+./gradlew testDebugUnitTest      # unit + Robolectric tests, including the 1.x import
+./gradlew connectedDebugAndroidTest
+./gradlew assembleQa             # release code (R8) under the debug package, for device smoke tests
+```
