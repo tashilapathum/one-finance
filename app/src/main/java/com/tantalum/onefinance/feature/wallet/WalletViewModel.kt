@@ -6,6 +6,7 @@ import com.tantalum.onefinance.app.UndoBus
 import com.tantalum.onefinance.app.UndoMessage
 import com.tantalum.onefinance.core.money.Money
 import com.tantalum.onefinance.core.time.PeriodKind
+import com.tantalum.onefinance.data.billing.ProRepository
 import com.tantalum.onefinance.data.prefs.SettingsRepository
 import com.tantalum.onefinance.data.repository.AccountRepository
 import com.tantalum.onefinance.data.repository.QuickItemRepository
@@ -33,6 +34,7 @@ data class WalletUiState(
     val period: PeriodKind = PeriodKind.DAY,
     val summary: PeriodSummary? = null,
     val recent: List<Transaction> = emptyList(),
+    val showProBadge: Boolean = false,
 )
 
 class WalletViewModel(
@@ -41,13 +43,14 @@ class WalletViewModel(
     quickItems: QuickItemRepository,
     private val settings: SettingsRepository,
     private val undoBus: UndoBus,
+    pro: ProRepository,
 ) : ViewModel() {
 
     private val period = MutableStateFlow(PeriodKind.DAY)
 
     val state: StateFlow<WalletUiState> = combine(
-        accounts.accounts, transactions.allIncomeExpense, transactions.feed, quickItems.items, combine(settings.settings, period) { s, p -> s to p },
-    ) { accs, incomeExpense, feed, quick, (s, p) ->
+        accounts.accounts, transactions.allIncomeExpense, transactions.feed, quickItems.items, combine(settings.settings, period, pro.isPro, ::Triple),
+    ) { accs, incomeExpense, feed, quick, (s, p, isPro) ->
         WalletUiState(
             loading = false,
             wallet = accs.firstOrNull { it.isWallet },
@@ -58,6 +61,7 @@ class WalletViewModel(
             period = p,
             summary = Summaries.summarize(incomeExpense, p, LocalDate.now(), Money(s.monthlyBudget)),
             recent = feed.take(5),
+            showProBadge = !isPro,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WalletUiState())
 

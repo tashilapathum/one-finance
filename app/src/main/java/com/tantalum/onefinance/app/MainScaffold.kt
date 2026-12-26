@@ -45,6 +45,7 @@ import androidx.navigation.toRoute
 import com.tantalum.onefinance.R
 import com.tantalum.onefinance.core.designsystem.Motion
 import com.tantalum.onefinance.core.designsystem.navIndicatorColor
+import com.tantalum.onefinance.core.time.PeriodKind
 import com.tantalum.onefinance.data.prefs.HomeTab
 import com.tantalum.onefinance.feature.about.AboutScreen
 import com.tantalum.onefinance.feature.about.LicensesScreen
@@ -229,7 +230,7 @@ fun MainScaffold(homeTab: HomeTab) {
                 composable<ToolsRoute> { ToolsScreen() }
                 composable<AccountDetailRoute> { AccountDetailScreen(it.toRoute<AccountDetailRoute>().id) }
                 composable<InvestmentDetailRoute> { InvestmentDetailScreen(it.toRoute<InvestmentDetailRoute>().id) }
-                composable<ReportsRoute> { ReportsScreen() }
+                composable<ReportsRoute> { ReportsScreen(PeriodKind.valueOf(it.toRoute<ReportsRoute>().period)) }
                 composable<CategoriesRoute> { CategoriesScreen() }
                 composable<QuickListRoute> { QuickListScreen() }
                 composable<SettingsRoute> { SettingsScreen() }

@@ -5,12 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.tantalum.onefinance.app.UndoBus
 import com.tantalum.onefinance.app.UndoMessage
 import com.tantalum.onefinance.core.money.Money
+import com.tantalum.onefinance.core.time.PeriodKind
 import com.tantalum.onefinance.data.db.LoanDirection
 import com.tantalum.onefinance.data.repository.AccountRepository
 import com.tantalum.onefinance.data.repository.BillRepository
 import com.tantalum.onefinance.data.repository.CartRepository
 import com.tantalum.onefinance.data.repository.LoanRepository
 import com.tantalum.onefinance.data.repository.TransactionRepository
+import com.tantalum.onefinance.domain.Summaries
 import com.tantalum.onefinance.domain.model.Bill
 import com.tantalum.onefinance.domain.model.CartItem
 import com.tantalum.onefinance.domain.model.Loan
@@ -31,10 +33,11 @@ data class ToolsUiState(
     val overdue: Int = 0,
     val lentOut: Money = Money.ZERO,
     val borrowed: Money = Money.ZERO,
+    val monthSpent: Money = Money.ZERO,
 )
 
-class ToolsViewModel(cart: CartRepository, bills: BillRepository, loans: LoanRepository) : ViewModel() {
-    val state: StateFlow<ToolsUiState> = combine(cart.items, bills.bills, loans.loans) { c, b, l ->
+class ToolsViewModel(cart: CartRepository, bills: BillRepository, loans: LoanRepository, transactions: TransactionRepository) : ViewModel() {
+    val state: StateFlow<ToolsUiState> = combine(cart.items, bills.bills, loans.loans, transactions.allIncomeExpense) { c, b, l, tx ->
         val today = LocalDate.now()
         val due = b.filter { it.isDue(today) }
         ToolsUiState(
@@ -44,6 +47,7 @@ class ToolsViewModel(cart: CartRepository, bills: BillRepository, loans: LoanRep
             overdue = due.count { it.isOverdue(today) },
             lentOut = Money(l.filter { !it.settled && it.direction == LoanDirection.LENT }.sumOf { it.amount.minor }),
             borrowed = Money(l.filter { !it.settled && it.direction == LoanDirection.BORROWED }.sumOf { it.amount.minor }),
+            monthSpent = Summaries.summarize(tx, PeriodKind.MONTH, today, Money.ZERO).expense,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ToolsUiState())
 }
@@ -51,7 +55,8 @@ class ToolsViewModel(cart: CartRepository, bills: BillRepository, loans: LoanRep
 data class CartUiState(val items: List<CartItem> = emptyList()) {
     val total: Money get() = Money(items.sumOf { it.total.minor })
     val checkedTotal: Money get() = Money(items.filter { it.checked }.sumOf { it.total.minor })
-    val remaining: Money get() = total - checkedTotal
+    val toBuy: List<CartItem> get() = items.filter { !it.checked }
+    val inBasket: List<CartItem> get() = items.filter { it.checked }
 }
 
 class CartViewModel(

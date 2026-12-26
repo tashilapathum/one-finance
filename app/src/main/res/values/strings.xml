@@ -156,8 +156,6 @@
     <string name="add_item">Add item</string>
     <string name="edit_item">Edit item</string>
     <string name="total">Total</string>
-    <string name="in_cart_x">%1$s ticked</string>
-    <string name="log_ticked">Log ticked as expense</string>
     <string name="cart_empty">Your list is empty</string>
     <string name="cart_empty_body">Add what you plan to buy. Tick items as they go in the basket and log them as one expense at the till.</string>
     <string name="clear_list_q">Clear the whole list?</string>
@@ -366,7 +364,7 @@
     <string name="whats_new_body">Everything you had is here: balances, accounts, categories, bills and settings came over as they were.</string>
     <string name="wb_changed_title">What\'s changed</string>
     <string name="wb_moved">Where things are now</string>
-    <string name="wb_reports_body">Tap the chart at the top of the Wallet tab.</string>
+    <string name="wb_reports_body">At the top of the Tools tab, or from the summary on the Wallet tab.</string>
     <string name="wb_tools">Categories and Quick list</string>
     <string name="wb_tools_body">Now in the Tools tab.</string>
     <string name="wb_settings_body">The gear at the top of every tab.</string>
@@ -388,4 +386,15 @@
     <string name="widget_description">Your wallet balance with one-tap expense and income</string>
     <string name="seg_week">Week</string>
     <string name="seg_month">Month</string>
+    <string name="see_full_report">See full report</string>
+    <string name="spent_this_month">Spent %1$s this month</string>
+    <string name="in_the_basket">In the basket</string>
+    <string name="log_ticked_x">Log ticked · %1$s</string>
+    <string name="tick_to_log">Tick items to log them</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="no_calendar_app">No calendar app found</string>
+    <string name="calendar_pay_bill">Pay %1$s</string>
+    <string name="calendar_loan_lent">%1$s pays you back</string>
+    <string name="calendar_loan_borrowed">Pay back %1$s</string>
+    <string name="pro_badge" translatable="false">PRO</string>
 </resources>

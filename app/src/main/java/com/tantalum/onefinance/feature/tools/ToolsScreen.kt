@@ -1,5 +1,11 @@
 package com.tantalum.onefinance.feature.tools
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
 import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +52,7 @@ import com.tantalum.onefinance.navigation.CartRoute
 import com.tantalum.onefinance.navigation.CategoriesRoute
 import com.tantalum.onefinance.navigation.LoansRoute
 import com.tantalum.onefinance.navigation.QuickListRoute
+import com.tantalum.onefinance.navigation.ReportsRoute
 import org.koin.compose.viewmodel.koinViewModel
 import com.tantalum.onefinance.data.ads.AdPlacement
 import com.tantalum.onefinance.feature.ads.NativeAdCard
@@ -65,8 +72,11 @@ fun ToolsScreen(vm: ToolsViewModel = koinViewModel()) {
             contentPadding = PaddingValues(start = Spacing.gutter, end = Spacing.gutter, top = padding.calculateTopPadding() + Spacing.sm, bottom = padding.calculateBottomPadding() + 32.dp),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                ReportsCard(stringResource(R.string.spent_this_month, f.format(state.monthSpent))) { nav.open(ReportsRoute()) }
+            }
             item {
-                Tool(stringResource(R.string.bills), Icons.Rounded.ReceiptLong, MaterialTheme.colorScheme.primary, 0,
+                Tool(stringResource(R.string.bills), Icons.Rounded.ReceiptLong, MaterialTheme.colorScheme.primary, 1,
                     when {
                         state.overdue > 0 -> stringResource(R.string.bills_overdue, state.overdue)
                         state.nextBill?.dueDate != null -> stringResource(R.string.next_due, state.nextBill!!.title, Formats.dayMonth.format(state.nextBill!!.dueDate))
@@ -75,33 +85,49 @@ fun ToolsScreen(vm: ToolsViewModel = koinViewModel()) {
                     }, warn = state.overdue > 0) { nav.open(BillsRoute) }
             }
             item {
-                Tool(stringResource(R.string.shopping_cart), Icons.Rounded.ShoppingCart, FinanceTheme.colors.income, 1,
+                Tool(stringResource(R.string.shopping_cart), Icons.Rounded.ShoppingCart, FinanceTheme.colors.income, 2,
                     if (state.cartCount == 0) stringResource(R.string.list_empty)
                     else androidx.compose.ui.res.pluralStringResource(R.plurals.items, state.cartCount, state.cartCount) + " · " + f.format(state.cartTotal)) { nav.open(CartRoute) }
             }
             item {
-                Tool(stringResource(R.string.loans), Icons.Rounded.Handshake, Color(0xFFE0A030), 2,
+                Tool(stringResource(R.string.loans), Icons.Rounded.Handshake, Color(0xFFE0A030), 3,
                     if (state.lentOut.isZero && state.borrowed.isZero) stringResource(R.string.no_open_loans)
                     else stringResource(R.string.loans_summary, f.format(state.lentOut), f.format(state.borrowed))) { nav.open(LoansRoute) }
             }
             item {
-                Tool(stringResource(R.string.calculator), Icons.Rounded.Calculate, FinanceTheme.colors.transfer, 3,
+                Tool(stringResource(R.string.calculator), Icons.Rounded.Calculate, FinanceTheme.colors.transfer, 4,
                     stringResource(R.string.calculator_sub)) { nav.open(CalculatorRoute) }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(stringResource(R.string.organize), style = MaterialTheme.typography.titleMedium, modifier = Modifier.enterOnce(4))
+                Text(stringResource(R.string.organize), style = MaterialTheme.typography.titleMedium, modifier = Modifier.enterOnce(5))
             }
             item {
-                Tool(stringResource(R.string.quick_list), Icons.Rounded.Bolt, MaterialTheme.colorScheme.primary, 5,
+                Tool(stringResource(R.string.quick_list), Icons.Rounded.Bolt, MaterialTheme.colorScheme.primary, 6,
                     stringResource(R.string.quick_list_sub)) { nav.open(QuickListRoute) }
             }
             item {
-                Tool(stringResource(R.string.categories), Icons.Rounded.Category, FinanceTheme.colors.expense, 6,
+                Tool(stringResource(R.string.categories), Icons.Rounded.Category, FinanceTheme.colors.expense, 7,
                     stringResource(R.string.categories_sub)) { nav.open(CategoriesRoute) }
             }
             if (ad != null) item(key = "ad", span = { GridItemSpan(maxLineSpan) }) {
                 NativeAdCard(ad, Modifier.animateItem().padding(top = Spacing.adGap - Spacing.md))
             }
+        }
+    }
+}
+
+@Composable
+private fun ReportsCard(summary: String, onClick: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth().enterOnce(0), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(Icons.Rounded.BarChart, MaterialTheme.colorScheme.primary, size = 44.dp)
+            Spacer(Modifier.width(Spacing.lg))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reports), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(2.dp))
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

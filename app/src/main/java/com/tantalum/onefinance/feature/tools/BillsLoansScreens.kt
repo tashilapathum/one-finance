@@ -1,6 +1,9 @@
 package com.tantalum.onefinance.feature.tools
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.EditCalendar
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
@@ -80,6 +83,8 @@ import com.tantalum.onefinance.data.db.LoanDirection
 import com.tantalum.onefinance.domain.model.Bill
 import com.tantalum.onefinance.domain.model.Loan
 import com.tantalum.onefinance.feature.common.BackTopBar
+import com.tantalum.onefinance.feature.common.addToCalendar
+import com.tantalum.onefinance.feature.common.toCalendarEvent
 import com.tantalum.onefinance.feature.entry.DateChip
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
@@ -182,6 +187,9 @@ private fun BillSheet(bill: Bill, onDismiss: () -> Unit, onDelete: (() -> Unit)?
     var monthly by remember { mutableStateOf(bill.isMonthly) }
     var remind by remember { mutableStateOf(bill.remind) }
     var remarks by remember { mutableStateOf(bill.remarks) }
+    val context = LocalContext.current
+    fun draft() = bill.copy(title = title.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO, dueDate = due, isMonthly = monthly,
+        remind = remind, remarks = remarks.trim())
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -196,17 +204,24 @@ private fun BillSheet(bill: Bill, onDismiss: () -> Unit, onDelete: (() -> Unit)?
                 if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
                 else OutlinedButton({ due = LocalDate.now() }) { Text(stringResource(R.string.set_date)) }
             }
+            draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
             ToggleRow(stringResource(R.string.repeats_monthly), monthly) { monthly = it }
             ToggleRow(stringResource(R.string.remind_me), remind) { remind = it }
             OutlinedTextField(remarks, { remarks = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp)) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-                Button(onClick = {
-                    onSave(bill.copy(title = title.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO, dueDate = due, isMonthly = monthly,
-                        remind = remind, remarks = remarks.trim()))
-                }, enabled = title.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
+                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                Button(onClick = { onSave(draft()) }, enabled = title.isNotBlank(), modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarButton(onClick: () -> Unit) {
+    OutlinedButton(onClick, Modifier.fillMaxWidth().height(48.dp), shape = MaterialTheme.shapes.medium) {
+        Icon(Icons.Rounded.EditCalendar, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        Text(stringResource(R.string.add_to_calendar))
     }
 }
 
@@ -298,6 +313,9 @@ private fun LoanSheet(loan: Loan, onDismiss: () -> Unit, onDelete: (() -> Unit)?
     var start by remember { mutableStateOf(loan.startDate ?: LocalDate.now()) }
     var due by remember { mutableStateOf(loan.dueDate) }
     var details by remember { mutableStateOf(loan.details) }
+    val context = LocalContext.current
+    fun draft() = loan.copy(direction = direction, person = person.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO,
+        startDate = start, dueDate = due, details = details.trim())
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.gutter).imePadding().navigationBarsPadding().padding(bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -322,13 +340,11 @@ private fun LoanSheet(loan: Loan, onDismiss: () -> Unit, onDelete: (() -> Unit)?
                 if (due != null) { DateChip(due!!) { due = it }; IconButton({ due = null }) { Icon(Icons.Rounded.Close, stringResource(R.string.clear)) } }
                 else OutlinedButton({ due = LocalDate.now().plusMonths(1) }) { Text(stringResource(R.string.set_date)) }
             }
+            draft().toCalendarEvent(context, f)?.let { CalendarButton { context.addToCalendar(it) } }
             OutlinedTextField(details, { details = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) })
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp)) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-                Button(onClick = {
-                    onSave(loan.copy(direction = direction, person = person.trim(), amount = AmountParser.parse(amount)?.abs() ?: Money.ZERO,
-                        startDate = start, dueDate = due, details = details.trim()))
-                }, enabled = person.isNotBlank() && AmountParser.parse(amount) != null, modifier = Modifier.weight(1f).height(52.dp),
+                if (onDelete != null) OutlinedButton(onDelete, Modifier.height(52.dp), shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+                Button(onClick = { onSave(draft()) }, enabled = person.isNotBlank() && AmountParser.parse(amount) != null, modifier = Modifier.weight(1f).height(52.dp),
                     shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.save)) }
             }
         }

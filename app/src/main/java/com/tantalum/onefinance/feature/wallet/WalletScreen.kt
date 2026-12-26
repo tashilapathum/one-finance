@@ -1,5 +1,10 @@
 package com.tantalum.onefinance.feature.wallet
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.tantalum.onefinance.domain.model.QuickItem
 import com.tantalum.onefinance.feature.common.AppScaffold
 import androidx.compose.animation.animateContentSize
@@ -27,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
@@ -89,6 +93,7 @@ import com.tantalum.onefinance.feature.entry.EntryRequest
 import com.tantalum.onefinance.feature.entry.TransactionSheet
 import com.tantalum.onefinance.feature.quicklist.QuickItemEditor
 import com.tantalum.onefinance.navigation.ActivityRoute
+import com.tantalum.onefinance.navigation.ProRoute
 import com.tantalum.onefinance.navigation.QuickListRoute
 import com.tantalum.onefinance.navigation.ReportsRoute
 import org.koin.compose.viewmodel.koinViewModel
@@ -132,7 +137,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
         AppScaffold(
             topBar = {
                 TabTopBar(stringResource(R.string.tab_wallet)) {
-                    IconButton(onClick = { nav.open(ReportsRoute) }) { Icon(Icons.Rounded.BarChart, stringResource(R.string.reports)) }
+                    if (state.showProBadge) ProBadge { nav.open(ProRoute) }
                 }
             },
         ) { padding ->
@@ -161,7 +166,7 @@ fun WalletScreen(vm: WalletViewModel = koinViewModel()) {
                 }
                 state.summary?.let { summary ->
                     item(key = "summary") {
-                        SummaryCard(summary, state.period, vm::setPeriod, onOpenReports = { nav.open(ReportsRoute) },
+                        SummaryCard(summary, state.period, vm::setPeriod, onOpenReports = { nav.open(ReportsRoute(state.period.name)) },
                             modifier = Modifier.padding(horizontal = Spacing.gutter).enterOnce(2))
                     }
                 }
@@ -332,7 +337,8 @@ fun SummaryCard(
     onOpenReports: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AppCard(modifier.fillMaxWidth().animateContentSize(Motion.standard())) {
+    AppCard(modifier.fillMaxWidth().animateContentSize(Motion.standard()),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = Spacing.xs)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             val kinds = PeriodKind.entries
             kinds.forEachIndexed { i, k ->
@@ -372,6 +378,28 @@ fun SummaryCard(
                 Text(top.title(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 AmountText(top.amount.abs(), style = AmountStyles.small)
             }
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        Row(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(onClick = onOpenReports).heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.see_full_report), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** Leads free users to the Pro screen from the top bar. */
+@Composable
+private fun ProBadge(onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+        Row(Modifier.padding(start = 10.dp, end = Spacing.md, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.WorkspacePremium, stringResource(R.string.get_pro), Modifier.size(18.dp))
+            Spacer(Modifier.width(Spacing.xs))
+            Text(stringResource(R.string.pro_badge), style = MaterialTheme.typography.labelLarge, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

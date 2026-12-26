@@ -25,12 +25,12 @@ data class ReportsUiState(
     val canGoForward: Boolean get() = DateRanges.of(kind, DateRanges.next(kind, date)).startMillis <= System.currentTimeMillis()
 }
 
-class ReportsViewModel(transactions: TransactionRepository, settings: SettingsRepository) : ViewModel() {
-    private val selection = MutableStateFlow(PeriodKind.MONTH to LocalDate.now())
+class ReportsViewModel(initialKind: PeriodKind, transactions: TransactionRepository, settings: SettingsRepository) : ViewModel() {
+    private val selection = MutableStateFlow(initialKind to LocalDate.now())
 
     val state: StateFlow<ReportsUiState> = combine(transactions.allIncomeExpense, settings.settings, selection) { all, s, (kind, date) ->
         ReportsUiState(kind, date, Summaries.summarize(all, kind, date, Money(s.monthlyBudget)))
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReportsUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReportsUiState(initialKind))
 
     fun setKind(kind: PeriodKind) = selection.update { kind to LocalDate.now() }
     fun previous() = selection.update { (k, d) -> k to DateRanges.previous(k, d) }

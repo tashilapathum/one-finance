@@ -7,6 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.tantalum.onefinance.R
+import com.tantalum.onefinance.core.time.PeriodKind
 import com.tantalum.onefinance.data.db.AppDatabase
 import com.tantalum.onefinance.data.legacy.ImportLabels
 import com.tantalum.onefinance.data.legacy.LegacyImporter
@@ -92,7 +93,7 @@ val viewModelModule = module {
     viewModelOf(::CartViewModel)
     viewModelOf(::BillsViewModel)
     viewModelOf(::LoansViewModel)
-    viewModelOf(::ReportsViewModel)
+    viewModel { [kind: PeriodKind] -> ReportsViewModel(kind, get(), get()) }
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::QuickListViewModel)
     viewModelOf(::SettingsViewModel)

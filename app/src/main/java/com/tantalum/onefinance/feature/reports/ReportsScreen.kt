@@ -62,10 +62,11 @@ import java.util.Locale
 import com.tantalum.onefinance.data.ads.AdPlacement
 import com.tantalum.onefinance.feature.ads.NativeAdCard
 import com.tantalum.onefinance.feature.ads.rememberNativeAd
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReportsScreen(vm: ReportsViewModel = koinViewModel()) {
+fun ReportsScreen(initialKind: PeriodKind, vm: ReportsViewModel = koinViewModel { parametersOf(initialKind) }) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ad = rememberNativeAd(AdPlacement.REPORTS)
     AppScaffold(topBar = { BackTopBar(stringResource(R.string.reports)) }) { padding ->

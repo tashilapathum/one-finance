@@ -155,8 +155,6 @@
     <string name="add_item">අයිතමයක් එක් කරන්න</string>
     <string name="edit_item">අයිතමය සංස්කරණය</string>
     <string name="total">එකතුව</string>
-    <string name="in_cart_x">%1$s ලකුණු කළා</string>
-    <string name="log_ticked">ලකුණු කළ ඒවා වියදමක් ලෙස සටහන් කරන්න</string>
     <string name="cart_empty">ඔබේ ලැයිස්තුව හිස්ය</string>
     <string name="cart_empty_body">මිලදී ගැනීමට අදහස් කරන දේ එක් කරන්න. කූඩයට දමන විට ලකුණු කර, මුදල් ගෙවන විට එක් වියදමක් ලෙස සටහන් කරන්න.</string>
     <string name="clear_list_q">මුළු ලැයිස්තුවම හිස් කරන්නද?</string>
@@ -365,7 +363,7 @@
     <string name="whats_new_body">ඔබට තිබූ සියල්ල මෙහි ඇත: ශේෂ, ගිණුම්, කාණ්ඩ, බිල්පත් සහ සැකසුම් එලෙසම ගෙන එන ලදී.</string>
     <string name="wb_changed_title">වෙනස් වූ දේ</string>
     <string name="wb_moved">දැන් දේවල් ඇති තැන්</string>
-    <string name="wb_reports_body">පසුම්බිය ටැබයේ ඉහළ ඇති ප්‍රස්ථාරය ඔබන්න.</string>
+    <string name="wb_reports_body">මෙවලම් ටැබයේ ඉහළින්ම, හෝ පසුම්බිය ටැබයේ සාරාංශයෙන්.</string>
     <string name="wb_tools">කාණ්ඩ සහ ක්ෂණික ලැයිස්තුව</string>
     <string name="wb_tools_body">දැන් මෙවලම් ටැබයේ ඇත.</string>
     <string name="wb_settings_body">සෑම ටැබයකම ඉහළ ඇති ගියර් සලකුණ.</string>
@@ -387,4 +385,14 @@
     <string name="widget_description">එක් තට්ටුවෙන් වියදම් සහ ආදායම් සමඟ ඔබේ පසුම්බියේ ශේෂය</string>
     <string name="seg_week">සතිය</string>
     <string name="seg_month">මාසය</string>
+    <string name="see_full_report">සම්පූර්ණ වාර්තාව බලන්න</string>
+    <string name="spent_this_month">මෙම මාසයේ වියදම %1$s</string>
+    <string name="in_the_basket">කූඩයේ ඇති දේ</string>
+    <string name="log_ticked_x">ලකුණු කළ ඒවා සටහන් කරන්න · %1$s</string>
+    <string name="tick_to_log">සටහන් කිරීමට අයිතම ලකුණු කරන්න</string>
+    <string name="add_to_calendar">දින දර්ශනයට එක් කරන්න</string>
+    <string name="no_calendar_app">දින දර්ශන යෙදුමක් හමු නොවීය</string>
+    <string name="calendar_pay_bill">%1$s ගෙවන්න</string>
+    <string name="calendar_loan_lent">%1$s ඔබට ආපසු ගෙවයි</string>
+    <string name="calendar_loan_borrowed">%1$s වෙත ආපසු ගෙවන්න</string>
 </resources>
