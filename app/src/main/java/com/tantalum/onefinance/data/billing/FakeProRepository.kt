@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Debug builds (package `.debug`) can't reach Play Billing; this unlocks Pro locally instead. */
 class FakeProRepository(
@@ -22,7 +23,7 @@ class FakeProRepository(
     override fun launchPurchase(activity: Activity) {
         scope.launch {
             purchaseState.value = PurchaseState.Pending
-            delay(600)
+            delay(600.milliseconds)
             settings.update { it.copy(proCached = true) }
             purchaseState.value = PurchaseState.Purchased
         }

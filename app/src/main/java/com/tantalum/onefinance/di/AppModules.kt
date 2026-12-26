@@ -74,9 +74,9 @@ val viewModelModule = module {
     viewModelOf(::WalletViewModel)
     viewModelOf(::ActivityViewModel)
     viewModelOf(::AccountsViewModel)
-    viewModel { (id: Long) -> AccountDetailViewModel(id, get(), get()) }
+    viewModel { [id: Long] -> AccountDetailViewModel(id, get(), get()) }
     viewModelOf(::InvestmentsViewModel)
-    viewModel { (id: Long) -> InvestmentDetailViewModel(id, get()) }
+    viewModel { [id: Long] -> InvestmentDetailViewModel(id, get()) }
     viewModelOf(::ToolsViewModel)
     viewModelOf(::CartViewModel)
     viewModelOf(::BillsViewModel)
@@ -88,7 +88,7 @@ val viewModelModule = module {
     viewModelOf(::ProViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::WelcomeBackViewModel)
-    viewModel { (request: EntryRequest) -> TransactionEditorViewModel(request, get(), get(), get(), get()) }
+    viewModel { [request: EntryRequest] -> TransactionEditorViewModel(request, get(), get(), get(), get()) }
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")

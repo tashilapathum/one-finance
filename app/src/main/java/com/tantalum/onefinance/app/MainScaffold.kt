@@ -1,5 +1,6 @@
 package com.tantalum.onefinance.app
 
+import android.annotation.SuppressLint
 import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -132,6 +134,7 @@ private fun HomeTab.route(): Any = when (this) {
 
 private val tabTypes = tabs.map { it.type }
 
+@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun MainScaffold(homeTab: HomeTab) {
     val nav = rememberNavController()
@@ -143,7 +146,7 @@ fun MainScaffold(homeTab: HomeTab) {
     val onTab = destination == null || tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.type) } }
 
     // Wide windows (landscape, tablets, unfolded) get a side rail instead of the bottom bar.
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
     CompositionLocalProvider(LocalNavigator provides navigator, LocalSnackbar provides snackbar) {
         androidx.compose.foundation.layout.Row {
         if (wide && onTab) {

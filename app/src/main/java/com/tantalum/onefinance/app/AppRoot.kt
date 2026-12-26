@@ -200,7 +200,7 @@ private fun shareBackup(context: android.content.Context, dir: File?, message: S
         }
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", zip)
         intent.setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    } else intent.setType("text/plain")
+    } else intent.type = "text/plain"
     context.startActivity(Intent.createChooser(intent, null))
 }
 
