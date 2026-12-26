@@ -220,6 +220,8 @@ private fun FiltersSheet(state: ActivityUiState, vm: ActivityViewModel, onDismis
             state.categories.forEach { c ->
                 FilterChip(c.id in state.filters.categoryIds, { vm.toggleCategory(c.id) }, { Text(c.name) }, leadingIcon = { CategoryDot(Color(c.color)) })
             }
+            FilterChip(null in state.filters.categoryIds, { vm.toggleCategory(null) }, { Text(stringResource(R.string.uncategorized)) },
+                leadingIcon = { CategoryDot(MaterialTheme.colorScheme.outline) })
         }
         Group(stringResource(R.string.sort)) {
             SortOrder.entries.forEach { s -> FilterChip(state.filters.sort == s, { vm.setSort(s) }, { Text(stringResource(s.label())) }) }

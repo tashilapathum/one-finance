@@ -30,7 +30,8 @@ data class ActivityFilters(
     val query: String = "",
     val type: TypeFilter = TypeFilter.ALL,
     val date: DateFilter = DateFilter.ALL,
-    val categoryIds: Set<Long> = emptySet(),
+    /** null in the set stands for uncategorized expenses. */
+    val categoryIds: Set<Long?> = emptySet(),
     val sort: SortOrder = SortOrder.NEWEST,
 ) {
     val active: Boolean get() = type != TypeFilter.ALL || date != DateFilter.ALL || categoryIds.isNotEmpty() || sort != SortOrder.NEWEST
@@ -68,7 +69,7 @@ class ActivityViewModel(
                     TypeFilter.INCOME -> tx.type == TxType.INCOME
                     TypeFilter.TRANSFER -> tx.type == TxType.TRANSFER
                 } &&
-                (f.categoryIds.isEmpty() || tx.category?.id in f.categoryIds) &&
+                (f.categoryIds.isEmpty() || tx.matchesCategory(f.categoryIds)) &&
                 (q.isEmpty() || tx.description.contains(q, true) || tx.category?.name?.contains(q, true) == true ||
                     tx.accountName.contains(q, true) || tx.amount.abs().toPlainString().contains(q))
         }
@@ -90,7 +91,7 @@ class ActivityViewModel(
     fun setQuery(q: String) = filters.update { it.copy(query = q) }
     fun setType(t: TypeFilter) = filters.update { it.copy(type = t) }
     fun setDate(d: DateFilter) = filters.update { it.copy(date = d) }
-    fun toggleCategory(id: Long) = filters.update { f -> f.copy(categoryIds = if (id in f.categoryIds) f.categoryIds - id else f.categoryIds + id) }
+    fun toggleCategory(id: Long?) = filters.update { f -> f.copy(categoryIds = if (id in f.categoryIds) f.categoryIds - id else f.categoryIds + id) }
     fun setSort(s: SortOrder) = filters.update { it.copy(sort = s) }
     fun clearFilters() = filters.update { ActivityFilters(query = it.query) }
 
@@ -99,6 +100,9 @@ class ActivityViewModel(
         undoBus.post(UndoMessage(text, undo) { transactions.restore(rows) })
     }
 }
+
+/** Only expenses can have a category, so incomes and transfers are never "uncategorized". */
+private fun Transaction.matchesCategory(ids: Set<Long?>) = category?.id in ids && (category != null || type == TxType.EXPENSE)
 
 fun DateFilter.range(today: LocalDate = LocalDate.now()): TimeRange? = when (this) {
     DateFilter.ALL -> null
