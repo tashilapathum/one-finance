@@ -109,3 +109,22 @@ The mapping is unit-tested against data captured from a real 1.2.0 install
 ./gradlew connectedDebugAndroidTest
 ./gradlew assembleQa             # release code (R8) under the debug package, for device smoke tests
 ```
+
+### Releasing
+
+Pushing a version tag runs the **Release** workflow (`.github/workflows/release.yml`). It runs the unit tests, builds and
+signs the app, rolls it out to Google Play's internal testing track, then publishes a GitHub release with the APK.
+Promote it to production in Play Console.
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, and add the version's section to `CHANGELOG.md`.
+   The section's first paragraph is Play's "What's new" text (500 characters at most); the whole section is the GitHub text.
+2. Commit and push `master`, then push the tag, which must be `v` + `versionName`:
+
+```bash
+git tag v2.0.1 && git push origin v2.0.1
+```
+
+Actions > Release > Run workflow is a dry run: it tests and builds the signed files and publishes nothing.
+
+The workflow needs these repository secrets: `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`,
+`RELEASE_KEY_PASSWORD`, and `PLAY_SERVICE_ACCOUNT_JSON` (a service account that may release this app to testing tracks).

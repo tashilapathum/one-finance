@@ -1,0 +1,157 @@
+# Tests, builds and signs the app, rolls it out to Play's internal testing track and makes a GitHub release.
+# Started by pushing a tag like v2.0.1. Run by hand, it only builds. See "Releasing" in README.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: version
+        run: |
+          version="$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::No usable versionName: '$version'"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The release can be made
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "::error::The tag is $GITHUB_REF_NAME but versionName is $VERSION."; exit 1; }
+          git merge-base --is-ancestor HEAD origin/master || { echo "::error::The tagged commit is not on master."; exit 1; }
+          tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          if grep -qxF "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "::error::There is already a release for $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p notes/whatsnew
+          .github/release-notes.sh github "$VERSION" > notes/github.md
+          .github/release-notes.sh play "$VERSION" > notes/whatsnew/whatsnew-en-US
+      - uses: actions/upload-artifact@v7
+        with: { name: notes, path: notes/, if-no-files-found: error }
+
+  test:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - run: ./gradlew --console=plain testDebugUnitTest
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: test-report, path: app/build/reports/tests/ }
+
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the upload key
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          PLAY_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=()
+          [ -n "$KEYSTORE" ] || missing+=(RELEASE_KEYSTORE_BASE64)
+          [ -n "$STORE_PASSWORD" ] || missing+=(RELEASE_STORE_PASSWORD)
+          [ -n "$KEY_ALIAS" ] || missing+=(RELEASE_KEY_ALIAS)
+          [ -n "$KEY_PASSWORD" ] || missing+=(RELEASE_KEY_PASSWORD)
+          # A dry run does not upload, so it can do without this one.
+          [ -n "$PLAY_ACCOUNT" ] || [ "$GITHUB_EVENT_NAME" != push ] || missing+=(PLAY_SERVICE_ACCOUNT_JSON)
+          [ ${#missing[@]} -eq 0 ] || { echo "::error::Missing repository secrets: ${missing[*]}"; exit 1; }
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/upload.jks"
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - name: Build the signed bundle and APK
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/upload.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        # The configuration cache would write the passwords to disk.
+        run: ./gradlew --console=plain --no-configuration-cache bundleRelease assembleRelease
+      - name: Collect the files and check who signed them
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          UPLOAD_CERT: b43c734f985c15d66b7fbfb756533cb7438daaed244342a40627a684a78ca0d9
+        run: |
+          mkdir dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/one-finance-$VERSION.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/one-finance-$VERSION.apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          apk="$("$apksigner" verify --print-certs "dist/one-finance-$VERSION.apk")"
+          aab="$(keytool -printcert -jarfile "dist/one-finance-$VERSION.aab" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          grep -qF "$UPLOAD_CERT" <<< "$apk" || { echo "::error::The APK is not signed with the upload key."; exit 1; }
+          grep -qF "$UPLOAD_CERT" <<< "$aab" || { echo "::error::The bundle is not signed with the upload key."; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with: { name: app, path: dist/, if-no-files-found: error }
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  play:
+    needs: [check, test, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: . }
+      # Pinned to a commit because it is given the Play credentials.
+      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.tantalum.onefinance
+          releaseFiles: app/one-finance-${{ needs.check.outputs.version }}.aab
+          releaseName: ${{ needs.check.outputs.version }}
+          tracks: internal
+          status: completed
+          whatsNewDirectory: notes/whatsnew
+
+  github:
+    needs: [check, play]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: . }
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          url="$(gh release create "$GITHUB_REF_NAME" "app/one-finance-$VERSION.apk" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "One Finance $VERSION" --notes-file notes/github.md)"
+          echo "[One Finance $VERSION]($url) is on GitHub and in Play's internal testing." >> "$GITHUB_STEP_SUMMARY"

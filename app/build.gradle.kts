@@ -23,6 +23,10 @@ fun com.android.build.api.dsl.ApplicationBuildType.adConfig(graceDays: Int, unit
 /** Google's demo units: our own ads must never be loaded or tapped while testing. */
 fun demoUnit(placement: String) = if (placement == "interstitial") demoInterstitialUnit else demoNativeUnit
 
+/** Upload key for release builds on CI. Unset locally, where Android Studio signs the bundle instead. */
+fun releaseSigning(name: String) = providers.environmentVariable("RELEASE_$name").orNull?.takeIf { it.isNotBlank() }
+val releaseStoreFile = releaseSigning("STORE_FILE")
+
 android {
     namespace = "com.tantalum.onefinance"
     compileSdk {
@@ -40,6 +44,17 @@ android {
         buildConfigField("String", "ADMOB_APP_ID", "\"$adMobAppId\"")
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseSigning("STORE_PASSWORD")
+                keyAlias = releaseSigning("KEY_ALIAS")
+                keyPassword = releaseSigning("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -50,6 +65,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
             adConfig(graceDays = 7) { providers.gradleProperty("admob.unit.$it").getOrElse("") }
         }
         // Release code (R8 + resource shrinking) under the debug package and key, to smoke-test
