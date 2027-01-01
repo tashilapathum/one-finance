@@ -23,6 +23,18 @@ fun com.android.build.api.dsl.ApplicationBuildType.adConfig(graceDays: Int, unit
 /** Google's demo units: our own ads must never be loaded or tapped while testing. */
 fun demoUnit(placement: String) = if (placement == "interstitial") demoInterstitialUnit else demoNativeUnit
 
+/** The app's version, as MAJOR.MINOR.PATCH. The release workflow reads this line. */
+val appVersion = "2.0.0"
+
+/** 2.3.4 becomes 20304. Play only accepts a code higher than every one before it, so never lower the version. */
+fun versionCodeOf(version: String): Int {
+    val parts = version.split(".").mapNotNull { it.toIntOrNull() }
+    require(parts.size == 3 && parts.joinToString(".") == version && parts.drop(1).all { it in 0..99 }) {
+        "appVersion must be MAJOR.MINOR.PATCH with MINOR and PATCH up to 99, but is '$version'"
+    }
+    return parts[0] * 10_000 + parts[1] * 100 + parts[2]
+}
+
 /** Upload key for release builds on CI. Unset locally, where Android Studio signs the bundle instead. */
 fun releaseSigning(name: String) = providers.environmentVariable("RELEASE_$name").orNull?.takeIf { it.isNotBlank() }
 val releaseStoreFile = releaseSigning("STORE_FILE")
@@ -37,8 +49,8 @@ android {
         applicationId = "com.tantalum.onefinance"
         minSdk = 24
         targetSdk = 37
-        versionCode = 26
-        versionName = "2.0.0"
+        versionCode = versionCodeOf(appVersion)
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["adMobAppId"] = adMobAppId
         buildConfigField("String", "ADMOB_APP_ID", "\"$adMobAppId\"")

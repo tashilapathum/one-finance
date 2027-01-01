@@ -116,9 +116,9 @@ Pushing a version tag runs the **Release** workflow (`.github/workflows/release.
 signs the app, rolls it out to Google Play's internal testing track, then publishes a GitHub release with the APK.
 Promote it to production in Play Console.
 
-1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, and add the version's section to `CHANGELOG.md`.
+1. Raise `appVersion` in `app/build.gradle.kts` (the version code follows from it: 2.3.4 is 20304), and add the version's section to `CHANGELOG.md`.
    The section's first paragraph is Play's "What's new" text (500 characters at most); the whole section is the GitHub text.
-2. Commit and push `master`, then push the tag, which must be `v` + `versionName`:
+2. Commit and push `master`, then push the tag, which must be `v` + `appVersion`:
 
 ```bash
 git tag v2.0.1 && git push origin v2.0.1

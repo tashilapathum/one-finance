@@ -28,8 +28,8 @@ jobs:
         with: { fetch-depth: 0 }
       - id: version
         run: |
-          version="$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::No usable versionName: '$version'"; exit 1; }
+          version="$(sed -nE 's/^val appVersion = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::No usable appVersion: '$version'"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: The release can be made
         if: github.event_name == 'push'
@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "::error::The tag is $GITHUB_REF_NAME but versionName is $VERSION."; exit 1; }
+          [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "::error::The tag is $GITHUB_REF_NAME but appVersion is $VERSION."; exit 1; }
           git merge-base --is-ancestor HEAD origin/master || { echo "::error::The tagged commit is not on master."; exit 1; }
           tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
           if grep -qxF "$GITHUB_REF_NAME" <<< "$tags"; then
